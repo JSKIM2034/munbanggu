@@ -146,6 +146,18 @@ func _ready() -> void:
 			data["savetest"] = int(data.get("savetest", 0)) + 1
 			print("SAVETEST loaded=%d" % (int(data["savetest"]) - 1))
 			save_data()
+		# 미리 해보기 (주소 끝에 ?open=hall): 앞 장소를 다 안 깨도 그 장소를 열어요. 단계는 1단계부터 하나씩
+		if q is String:
+			for part in (q as String).trim_prefix("?").split("&"):
+				if part.begins_with("open="):
+					for sid in part.substr(5).split(","):
+						if STAGES.has(sid):
+							try_open[sid] = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--open="):
+			for sid in a.substr(7).split(","):
+				if STAGES.has(sid):
+					try_open[sid] = true
 	var t := Translation.new()
 	t.locale = "en"
 	var en: Dictionary = preload("res://lang_en.gd").EN
@@ -493,7 +505,10 @@ func buy_char(_id: String) -> bool:
 	return false
 
 const UNLOCK_GRADE := 10
+var try_open := {}   # 미리 해보기로 연 장소 (저장하지 않아요)
 func stage_unlocked(id: String) -> bool:
+	if try_open.has(id):
+		return true
 	var need: String = STAGES[id]["need"]
 	# 앞 장소를 UNLOCK_GRADE단계까지 깨야 다음 장소가 열려요 (이미 깬 곳은 그대로)
 	return need == "" or int(data["clears"].get(need, 0)) >= UNLOCK_GRADE or int(data["clears"].get(id, 0)) > 0
