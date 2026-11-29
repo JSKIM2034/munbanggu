@@ -4580,14 +4580,18 @@ func _auto_input(dt: float) -> void:
 		auto_dir = Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.3, 1.0)
 		if player.position.length() > 9.0:
 			auto_dir = Vector2(-player.position.x, -player.position.z).normalized()
-	# 가까운 귀신은 피해요
+	# 가까운 귀신은 피해요 (딱지만 있으면 사람처럼 딱지가 닿을 만큼은 다가가요.
+	# 2026-11-30: 3칸 밖으로만 피해서 딱지가 안 닿아 영희 첫 1분 레벨이 1~4로 잘못 재졌어요)
+	var keep := 3.0
+	if mains.has("ddakji") and main_order.size() == 1:
+		keep = maxf(1.2, float(ddakji_stats()["radius"]) * area_mult() + 0.1)
 	var push := Vector3.ZERO
 	for e in enemies:
 		var d: Vector3 = player.position - e["pos"]
 		d.y = 0
 		var l := d.length()
-		if l < 3.0 and l > 0.01:
-			push += d / l * (3.0 - l)
+		if l < keep and l > 0.01:
+			push += d / l * (keep - l)
 	if push.length() > 0.5:
 		var v := (push.normalized() + Vector3(-player.position.x, 0, -player.position.z) * 0.04).normalized()
 		auto_dir = Vector2(v.x, v.z)
