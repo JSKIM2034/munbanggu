@@ -264,6 +264,7 @@ func _ready() -> void:
 		Save.mode = "run"
 	in_menu = Save.mode == "menu"
 	stage = "ground" if in_menu else Save.run_cfg["stage"]
+	Save.try_kit = not in_menu and Save.try_open.has(stage) and not Save.run_cfg.get("weekly", false)
 	grade = int(Save.run_cfg["grade"])
 	char_id = Save.data["char"]
 	day_mod = Save.today_mod()
@@ -1996,6 +1997,10 @@ func _evo_lock_hint() -> void:
 # =========================================================
 # 귀신
 # =========================================================
+# 복도는 앞뒤로 몰려와서 옆으로 피하기 어려워요. 귀신이 조금 적게, 조금 느리게 와서 빠져나갈 틈을 줘요
+# (2026-11-30: 사용자 "복도가 너무 어려워요", 봇도 같은 세기의 운동장보다 훨씬 빨리 기절)
+const HALL_SPEED := 0.85
+const HALL_SPAWN := 0.75
 func _make_enemy(kind: String, pos: Vector3, elite := false) -> Dictionary:
 	if kind != "boss" and enemies.size() >= MAX_ENEMY - 2:
 		return {}
@@ -2015,7 +2020,7 @@ func _make_enemy(kind: String, pos: Vector3, elite := false) -> Dictionary:
 		hpv = k["hp"] * grade_hp() * ease_boss()
 	var e := {"pos": pos, "vel": Vector3.ZERO, "rot": 0.0, "kind": kind, "hp": hpv, "flash": 0.0,
 		"squash": 0.0, "phase": rng.randf() * TAU, "spawn": 0.0, "dead": -1.0, "slow": 0.0, "elite": elite,
-		"speed": k["speed"] * (1.0 + t * 0.3) * (1.0 + minf(0.4, 0.02 * (dg - 1))) * (1.2 if day_mod == "sports" else 1.0) * (1.1 if day_mod == "vacation" else 1.0) * weather_speed(), "radius": k["r"], "scale": k["scale"], "xp": k["xp"], "hits": {},
+		"speed": k["speed"] * (1.0 + t * 0.3) * (1.0 + minf(0.4, 0.02 * (dg - 1))) * (1.2 if day_mod == "sports" else 1.0) * (1.1 if day_mod == "vacation" else 1.0) * weather_speed() * (HALL_SPEED if stage == "hall" and kind != "boss" else 1.0), "radius": k["r"], "scale": k["scale"], "xp": k["xp"], "hits": {},
 		"dash": rng.randf_range(1.5, 3.5), "dash_t": 0.0, "summon": 3.0}
 	if k.has("prop"):
 		e["prop"] = true
@@ -2037,6 +2042,8 @@ func _spawn_logic(dt: float) -> void:
 	var t := elapsed / RUN_TIME
 	spawn_timer = lerpf(1.1, 0.3, clampf(t * 1.3, 0, 1))
 	var count := maxi(1, int((1 + int(t * 9.0)) * (1.0 + 0.12 * (dg - 1)) * (1.0 + (STAGE_MULT[stage] - 1.0) * 0.4) * weather_spawn() * ease_spawn()))
+	if stage == "hall" and not weekly:
+		count = maxi(1, int(round(count * HALL_SPAWN)))
 	if boss_spawned:
 		count = maxi(1, count / 3)
 	# 시간이 지날수록 센 귀신이 섞여요

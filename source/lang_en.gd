@@ -223,6 +223,7 @@ const EN := {
 	"어디로 갈까?": "Where to?",
 	"오늘은 ": "Today: ",
 	"  (잠김)": "  (locked)",
+	"  (미리 해보기: 강화 빌려줌)": "  (trial: boosts lent)",
 	"보스: ": "Boss: ",
 	"%s %d단계까지 깨면 열려요 (지금 %d단계)": "Clear %s up to stage %d to unlock (now stage %d)",
 	"단계": "Stage",

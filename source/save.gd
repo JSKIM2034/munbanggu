@@ -311,7 +311,17 @@ func save_data() -> void:
 
 # ---------- 상점 ----------
 func shop_lv(id: String) -> int:
-	return int(data["shop"].get(id, 0))
+	var l := int(data["shop"].get(id, 0))
+	if try_kit:
+		l = maxi(l, int(TRY_SHOP.get(id, 0)))
+		if id == "w_" + own_weapon():
+			l = maxi(l, 3)
+	return l
+
+# 미리 해보기 판에서는 운동장 10단계까지 깬 친구쯤의 문방구 강화와 진화 비법을 빌려줘요 (저장 안 함, 동전 약 2300개어치)
+var try_kit := false
+const TRY_SHOP := {"dmg": 5, "hp": 3, "speed": 3, "magnet": 3, "xp": 3, "luck": 2, "reroll": 1, "revive": 1}
+const TRY_CLEARS := 10
 
 func shop_item(id: String) -> Dictionary:
 	for s in SHOP:
@@ -408,7 +418,7 @@ func evo_need(id: String, own := "") -> int:
 	return EVO_NEED[i] if i >= 0 and i < EVO_NEED.size() else 0
 
 func evo_open(id: String, own := "") -> bool:
-	return evo_all or data.get("evo_legacy", false) or clear_total() >= evo_need(id, own)
+	return evo_all or data.get("evo_legacy", false) or clear_total() >= evo_need(id, own) or (try_kit and TRY_CLEARS >= evo_need(id, own))
 
 func evo_open_list(own := "") -> Array:
 	var out: Array = []
@@ -509,6 +519,9 @@ var try_open := {}   # 미리 해보기로 연 장소 (저장하지 않아요)
 func stage_unlocked(id: String) -> bool:
 	if try_open.has(id):
 		return true
+	return stage_unlocked_normal(id)
+
+func stage_unlocked_normal(id: String) -> bool:
 	var need: String = STAGES[id]["need"]
 	# 앞 장소를 UNLOCK_GRADE단계까지 깨야 다음 장소가 열려요 (이미 깬 곳은 그대로)
 	return need == "" or int(data["clears"].get(need, 0)) >= UNLOCK_GRADE or int(data["clears"].get(id, 0)) > 0

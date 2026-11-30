@@ -325,7 +325,8 @@ func _stage() -> void:
 		var s: Dictionary = Save.STAGES[sid]
 		var open := Save.stage_unlocked(sid)
 		var row := _row(vb, 400, Color(s["col"]) if open else Color("#9b8aa5"), CREAM if open else Color("#e9e2ee"))
-		var nm := L(s["name"] if open else s["name"] + tr("  (잠김)"), 50, INK, row)
+		var trial: bool = Save.try_open.has(sid) and not Save.stage_unlocked_normal(sid)
+		var nm := L(s["name"] + tr("  (미리 해보기: 강화 빌려줌)") if trial else (s["name"] if open else s["name"] + tr("  (잠김)")), 50, INK, row)
 		nm.position = Vector2(30, 22)
 		main._fit(nm, 600)
 		var ds := L(s["desc"], 28, SUB, row)
