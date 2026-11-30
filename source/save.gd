@@ -158,6 +158,11 @@ func _ready() -> void:
 			for sid in a.substr(7).split(","):
 				if STAGES.has(sid):
 					try_open[sid] = true
+	# 미리 해보기 선물: 처음 한 번만 동전을 줘서 문방구에서 강화를 사 볼 수 있게 해요
+	if not try_open.is_empty() and not data.get("try_gift", false):
+		data["coins"] = int(data["coins"]) + TRY_GIFT
+		data["try_gift"] = true
+		save_data()
 	var t := Translation.new()
 	t.locale = "en"
 	var en: Dictionary = preload("res://lang_en.gd").EN
@@ -311,16 +316,11 @@ func save_data() -> void:
 
 # ---------- 상점 ----------
 func shop_lv(id: String) -> int:
-	var l := int(data["shop"].get(id, 0))
-	if try_kit:
-		l = maxi(l, int(TRY_SHOP.get(id, 0)))
-		if id == "w_" + own_weapon():
-			l = maxi(l, 3)
-	return l
+	return int(data["shop"].get(id, 0))
 
-# 미리 해보기 판에서는 운동장 10단계까지 깬 친구쯤의 문방구 강화와 진화 비법을 빌려줘요 (저장 안 함, 동전 약 2300개어치)
+# 미리 해보기: 운동장 10단계까지 깬 친구쯤의 동전을 한 번 주고(문방구에서 직접 사요), 판에서는 진화 비법을 빌려줘요
 var try_kit := false
-const TRY_SHOP := {"dmg": 5, "hp": 3, "speed": 3, "magnet": 3, "xp": 3, "luck": 2, "reroll": 1, "revive": 1}
+const TRY_GIFT := 2500
 const TRY_CLEARS := 10
 
 func shop_item(id: String) -> Dictionary:
