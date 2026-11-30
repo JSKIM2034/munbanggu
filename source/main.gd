@@ -1848,14 +1848,20 @@ func ease_boss_for(d: int) -> float:
 func hp_hint(sid: String, g: int) -> float:
 	var d := g + maxi(0, BOSS_ORDER.find(sid)) * STAGE_STEP
 	var x := float(d - 1)
-	return (1.0 + 0.45 * x + 0.02 * x * x) * STAGE_MULT[sid] * ease_hp_for(d)
+	return (1.0 + 0.45 * x + 0.02 * x * x) * STAGE_MULT[sid] * ease_hp_for(d) * hall_hp_for(sid, g)
+# 복도는 처음 열리는 새 장소라 1단계는 귀신이 많이 약하게 시작해서 10단계까지 차츰 원래 세기로 (2026-11-30: 사용자 "1단계인데 너무 안 죽어요")
+const HALL_HP1 := 0.35
+func hall_hp_for(sid: String, g: int) -> float:
+	if sid != "hall":
+		return 1.0
+	return lerpf(HALL_HP1, 1.0, clampf((g - 1) / 9.0, 0.0, 1.0))
 const EASE_HP0 := 0.45
 const EASE_SPAWN0 := 1.0   # 귀신 수는 줄이지 않아요 (초반이 너무 비어 보여서)
 const EASE_BOSS0 := 0.3
 
 func grade_hp() -> float:
 	var g := float(dg - 1)
-	return (1.0 + 0.45 * g + 0.02 * g * g) * STAGE_MULT[stage]
+	return (1.0 + 0.45 * g + 0.02 * g * g) * STAGE_MULT[stage] * (1.0 if weekly else hall_hp_for(stage, grade))
 func area_mult() -> float:
 	return 1.0 + 0.15 * lv("notebook")
 func cd_mult() -> float:
