@@ -1849,10 +1849,11 @@ func hp_hint(sid: String, g: int) -> float:
 	var d := g + maxi(0, BOSS_ORDER.find(sid)) * STAGE_STEP
 	var x := float(d - 1)
 	return (1.0 + 0.45 * x + 0.02 * x * x) * STAGE_MULT[sid] * ease_hp_for(d) * hall_hp_for(sid, g)
-# 복도는 처음 열리는 새 장소라 1단계는 귀신이 많이 약하게 시작해서 10단계까지 차츰 원래 세기로 (2026-11-30: 사용자 "1단계인데 너무 안 죽어요")
+# 새로 열린 장소는 1단계 귀신이 많이 약하게 시작해서 10단계까지 차츰 원래 세기로 (2026-11-30: 사용자 "1단계인데 너무 안 죽어요")
+# 2026-12-02: 복도뿐 아니라 과학실, 화장실, 옥상, 음악실도 같게 (봇: 과학실 1단계 철수가 1분 동안 레벨 1, 5분에 54마리)
 const HALL_HP1 := 0.35
 func hall_hp_for(sid: String, g: int) -> float:
-	if sid != "hall":
+	if sid == "ground":
 		return 1.0
 	return lerpf(HALL_HP1, 1.0, clampf((g - 1) / 9.0, 0.0, 1.0))
 const EASE_HP0 := 0.45
@@ -2005,6 +2006,10 @@ func _evo_lock_hint() -> void:
 # =========================================================
 # 복도는 앞뒤로 몰려와서 옆으로 피하기 어려워요. 귀신이 조금 적게, 조금 느리게 와서 빠져나갈 틈을 줘요
 # (2026-11-30: 사용자 "복도가 너무 어려워요", 봇도 같은 세기의 운동장보다 훨씬 빨리 기절)
+# 과학실부터 새 장소 1단계는 귀신 수도 조금 적게 시작해서 10단계까지 차츰 원래대로 (2026-12-02: 좁은 과학실에 1분 만에 귀신 100마리)
+const NEW_SPAWN1 := 0.7
+func new_place_spawn() -> float:
+	return lerpf(NEW_SPAWN1, 1.0, clampf((grade - 1) / 9.0, 0.0, 1.0))
 const HALL_SPEED := 0.85
 const HALL_SPAWN := 0.75
 func _make_enemy(kind: String, pos: Vector3, elite := false) -> Dictionary:
@@ -2050,6 +2055,8 @@ func _spawn_logic(dt: float) -> void:
 	var count := maxi(1, int((1 + int(t * 9.0)) * (1.0 + 0.12 * (dg - 1)) * (1.0 + (STAGE_MULT[stage] - 1.0) * 0.4) * weather_spawn() * ease_spawn()))
 	if stage == "hall" and not weekly:
 		count = maxi(1, int(round(count * HALL_SPAWN)))
+	elif stage != "ground" and not weekly:
+		count = maxi(1, int(round(count * new_place_spawn())))
 	if boss_spawned:
 		count = maxi(1, count / 3)
 	# 시간이 지날수록 센 귀신이 섞여요
@@ -4624,7 +4631,32 @@ func _auto_input(dt: float) -> void:
 		if best != Vector3.ZERO:
 			var v := (best - player.position)
 			auto_dir = Vector2(v.x, v.z).normalized()
+	# 실험대 같은 장애물에 막히지 않게 돌아가요 (2026-12-02: 봇이 과학실 책상에 끼여 1분 만에 기절해서 난이도를 못 쟀어요)
+	if obstacles.size() > 0 and auto_dir.length() > 0.05:
+		auto_dir = _auto_steer(auto_dir)
 	move_dir = Vector3(auto_dir.x, 0, auto_dir.y)
+
+func _auto_blocked(p: Vector3) -> bool:
+	for o in obstacles:
+		var c: Vector3 = o[0]
+		var h: Vector2 = o[1]
+		if absf(p.x - c.x) < h.x + 0.5 and absf(p.z - c.z) < h.y + 0.5:
+			return true
+	return false
+
+func _auto_steer(d: Vector2) -> Vector2:
+	var sp := d.length()
+	var dn := d / sp
+	for ang in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1]:
+		var t := dn.rotated(ang)
+		var free := true
+		for k in [0.6, 1.2]:
+			if _auto_blocked(player.position + Vector3(t.x, 0, t.y) * k):
+				free = false
+				break
+		if free:
+			return t * sp
+	return d
 
 func _input(event: InputEvent) -> void:
 	if paused or game_over:
