@@ -1,0 +1,34 @@
+[유튜브 제목]
+코딩 모르는 직장인이 AI한테 게임을 맡기고 출근하면 생기는 일 #0
+
+[유튜브 설명]
+밤에 메모 한 줄 남기고 자면, 새벽에 AI가 게임을 고치고 봇으로 시험까지 해 둬요.
+아침 출근길엔 보고가 와 있고, 게임에는 진짜 새 무기 '팽이'가 생겼어요.
+11월 20일 첫날 밋밋했던 게임이 12일 만에 이렇게 바뀌었어요.
+'문방구 퇴마단'은 itch.io에서 웹으로 무료로 해 볼 수 있어요.
+#인디게임 #게임개발 #AI #개발일지 #뱀서라이크 #문방구퇴마단 #Shorts
+
+[인스타 캡션]
+코딩 1도 모르는 직장인의 AI 게임 개발일지 #0
+밤에 메모 한 줄 → 새벽에 AI가 작업 → 아침에 보고 → 진짜 바뀐 게임!
+첫날과 12일 뒤를 비교해 보세요.
+itch.io에서 '문방구 퇴마단' 검색하면 웹에서 무료로 플레이할 수 있어요.
+#인디게임 #게임개발 #AI게임 #개발일지 #로그라이트 #문방구퇴마단
+
+[itch 개발일지 글 - 한국어]
+코딩 모르는 직장인의 AI 게임 개발일지 #0
+저는 코딩을 할 줄 모르는 평범한 직장인이에요.
+'문방구 퇴마단'은 AI에게 맡겨서 만들고 있는 게임이에요.
+밤에 "새 무기로 팽이가 있으면 좋겠어요" 같은 메모를 한 줄 남기고 자면,
+새벽에 AI가 게임을 고치고 자동 봇으로 수십 판을 시험해 둬요.
+아침 출근길에는 무엇을 바꿨는지 짧은 보고가 와 있어요.
+11월 20일 첫 버전과 지금을 비교하면 꽤 많이 달라졌어요. 앞으로도 매일 조금씩 바뀌는 과정을 올릴게요!
+
+[itch devlog - English]
+A non-coder's AI game dev diary #0
+I'm an office worker who can't write code.
+Munbanggu Toemadan (Stationery Store Exorcists) is a game I'm building by handing the work to an AI.
+At night I leave a one-line note, like "I'd love a spinning top weapon."
+Before dawn the AI updates the game and lets a test bot play dozens of runs.
+On my way to work, a short report tells me what changed.
+Compare the first version from Nov 20 with today: it has come a long way. More daily changes to come!
