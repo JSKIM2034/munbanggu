@@ -4612,8 +4612,13 @@ func _auto_input(dt: float) -> void:
 		var l := d.length()
 		if l < keep and l > 0.01:
 			push += d / l * (keep - l)
+	# 벽에 붙으면 귀신에 갇혀요. 좁은 방(화장실 등)에서는 벽도 피하고 가운데로 더 당겨요
+	# (2026-12-04: 봇이 화장실 벽에 몰려 1분 만에 기절해서 난이도를 못 쟀어요)
 	if push.length() > 0.5:
-		var v := (push.normalized() + Vector3(-player.position.x, 0, -player.position.z) * 0.04).normalized()
+		if stage != "hall":
+			push += Vector3(maxf(0.0, -AX + 2.5 - player.position.x) - maxf(0.0, player.position.x - (AX - 2.5)), 0,
+				maxf(0.0, -AZ + 2.5 - player.position.z) - maxf(0.0, player.position.z - (AZ - 2.5))) * 1.5
+		var v := (push.normalized() + Vector3(-player.position.x, 0, -player.position.z) * 0.04 * (13.0 / AX if stage != "hall" else 1.0)).normalized()
 		auto_dir = Vector2(v.x, v.z)
 	else:
 		# 안전하면 딱지,아이템 주우러 가요
