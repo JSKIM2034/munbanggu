@@ -214,6 +214,8 @@ var players_audio: Array = []
 var audio_i := 0
 
 var auto_play := false
+var dmg_src := ""        # 봇 측정용: 지금 때리는 무기 이름
+var dmg_log := {}        # 봇 측정용: 무기별로 깎은 체력 합
 var shot_mode := ""
 var trailer := false   # --trailer: 홍보 영상용 (--shot= 장면으로 시작, 자동 플레이와 함께)
 var perf_frames := 0
@@ -968,6 +970,7 @@ func _weather_logic(dt: float) -> void:
 			_play("zap", 0.6, -2.0)
 			for e in enemies:
 				if e["dead"] < 0.0 and Vector2(e["pos"].x - sp3.x, e["pos"].z - sp3.z).length() < 1.4 + e["radius"]:
+					dmg_src = "weather"
 					_hit_enemy(e, 60.0, e["pos"] - sp3, 6.0, true)
 	if flash_t > 0.0:
 		flash_t -= dt
@@ -1965,8 +1968,9 @@ func plane_stats() -> Dictionary:
 	if evolved.has("plane"):
 		d = {"count": 6, "dmg": 24.0, "pierce": 5, "speed": 10.0, "cool": 1.6, "life": 3.0}
 	else:
+		# 2026-12-09: 진화 전 비행기가 가장 약했어요(봇: 5레벨인데 피해 몫 4~14%). 처음부터 귀신 2마리를 꿰뚫고 조금 더 자주 날려요
 		d = {"count": 1 + (1 if l >= 2 else 0) + (1 if l >= 4 else 0), "dmg": 12.0 * (1.4 if l >= 3 else 1.0),
-			"pierce": 2 if l >= 5 else 0, "speed": 8.0 * (1.2 if l >= 4 else 1.0), "cool": 1.5, "life": 2.2}
+			"pierce": 3 if l >= 5 else 1, "speed": 8.0 * (1.2 if l >= 4 else 1.0), "cool": 1.3, "life": 2.2}
 	d["dmg"] *= 1.0 + 0.12 * w
 	d["cool"] *= 1.0 - 0.04 * w
 	d["speed"] *= proj_speed()
@@ -2554,6 +2558,8 @@ func _hit_enemy(e: Dictionary, dmg: float, dir: Vector3, knock := 5.0, quiet := 
 	var crit := rng.randf() < crit_chance()
 	if crit:
 		dmg *= 2.0 + 0.3 * lv("magnifier")
+	if auto_play:
+		dmg_log[dmg_src] = float(dmg_log.get(dmg_src, 0.0)) + minf(dmg, maxf(0.0, e["hp"]))
 	e["hp"] -= dmg
 	e["flash"] = 0.08
 	e["squash"] = 1.0
@@ -3206,6 +3212,7 @@ func _weapon_bb(dt: float, target: Dictionary) -> void:
 				if e["dead"] >= 0.0 or e == b["skip"]:
 					continue
 				if Vector2(e["pos"].x - b["pos"].x, e["pos"].z - b["pos"].z).length() < e["radius"] + 0.08:
+					dmg_src = "bb"
 					_hit_enemy(e, b["dmg"], b["dir"], 1.2, true)
 					_part("drop", b["pos"], Vector3(rng.randf_range(-2, 2), 2.5, rng.randf_range(-2, 2)), Color(1.0, 0.8, 0.35, 0.9), 0.05, 0.25)
 					done = true
@@ -3339,6 +3346,7 @@ func _weapon_top(dt: float) -> void:
 				var last: float = t["hit"].get(e, -9.0)
 				if t["t"] - last > 0.35:
 					t["hit"][e] = t["t"]
+					dmg_src = "top"
 					_hit_enemy(e, t["dmg"], d3, t["knock"])
 					# 팽이도 반대쪽으로 튕겨 나가요
 					if dl > 0.01:
@@ -3431,6 +3439,7 @@ func _weapons(dt: float) -> void:
 					var last: float = e["hits"].get("dd", -9.0)
 					if elapsed - last > 0.35:
 						e["hits"]["dd"] = elapsed
+						dmg_src = "ddakji"
 						_hit_enemy(e, ds["dmg"], e["pos"] - player.position, ds["knock"])
 	# 요요
 	if mains.has("yoyo"):
@@ -3483,6 +3492,7 @@ func _weapons(dt: float) -> void:
 					var last: float = y["hit"].get(e, -9.0)
 					if y["t"] - last > 0.5:
 						y["hit"][e] = y["t"]
+						dmg_src = "yoyo"
 						_hit_enemy(e, y["dmg"], y["dir"], 4.0)
 						if y["chain"] > 0 and rng.randf() < 0.35:
 							_chain(e, int(y["chain"]), y["dmg"] * 0.6)
@@ -3524,6 +3534,7 @@ func _weapons(dt: float) -> void:
 				d.y = 0
 				if d.length() < rad + e["radius"]:
 					r["hit"][e] = true
+					dmg_src = "rubber"
 					_hit_enemy(e, r["dmg"], d, r["knock"], true)
 					if r["rainbow"]:
 						e["slow"] = 1.5
@@ -3569,6 +3580,7 @@ func _support_fx(dt: float) -> void:
 				var d: Vector3 = e["pos"] - pp
 				d.y = 0
 				if e["dead"] < 0.0 and d.length() < r + e["radius"]:
+					dmg_src = "bottle"
 					_hit_enemy(e, 5.0 + 3.0 * lb, d, 7.0, true)
 	# 공책: 공책 종이가 철수 주위를 빙글빙글 돌며 귀신을 때려요
 	var ln := lv("notebook")
@@ -3600,6 +3612,7 @@ func _support_fx(dt: float) -> void:
 				d.y = 0
 				if d.length() < e["radius"] + 0.35 and elapsed - float(page_hit.get(e, -9.0)) > 0.5:
 					page_hit[e] = elapsed
+					dmg_src = "notebook"
 					_hit_enemy(e, 4.0 + 2.0 * ln, d, 3.0, true)
 		if Engine.get_process_frames() % 120 == 0:
 			page_hit.clear()
@@ -3640,6 +3653,7 @@ func _support_fx(dt: float) -> void:
 				_glow(tp + Vector3(0, 0.2 + i * 0.5, 0), Vector3(0, -2.0, 0), Color(1.0, 0.85, 0.3, 0.9), 0.4 - i * 0.04, 0.35)
 			_ring(tp, Color(1.0, 0.8, 0.2, 1.0), 0.2, 1.0, 0.3)
 			_sparkle(tp + Vector3(0, 0.6, 0), Color(1.0, 0.7, 0.2, 1.0), 6, 4.0, 0.12, 0.4)
+			dmg_src = "magnifier"
 			_hit_enemy(tg, 10.0 + 5.0 * lm, Vector3.ZERO, 0.0, true)
 	# 필통: 줍는 거리를 바닥에 반짝이는 원으로 보여 줘요
 	var lpn := lv("pencil")
@@ -3721,6 +3735,7 @@ func _weapon_colorpaper(dt: float) -> void:
 				continue
 			if Vector2(e["pos"].x - c["pos"].x, e["pos"].z - c["pos"].z).length() < e["radius"] + 0.25:
 				c["hit"][e] = true
+				dmg_src = "colorpaper"
 				_hit_enemy(e, c["dmg"], c["dir"], 3.5)
 				c["life"] = 0.0
 				break
@@ -3781,6 +3796,7 @@ func _weapon_plane(dt: float) -> void:
 				continue
 			if Vector2(e["pos"].x - pos.x, e["pos"].z - pos.z).length() < e["radius"] + 0.3:
 				pl["hit"][e] = true
+				dmg_src = "plane"
 				_hit_enemy(e, pl["dmg"], v, 4.0)
 				_sparkle(pos, Color(0.8, 0.9, 1.0, 1.0), 4, 4.0, 0.12, 0.3)
 				pl["pierce"] -= 1
@@ -3860,6 +3876,7 @@ func _pop_explode(at: Vector3, r: float, dmg: float, evo: bool) -> void:
 		var d: Vector3 = e["pos"] - at
 		d.y = 0
 		if d.length() < r + e["radius"] * 0.5:
+			dmg_src = "pop"
 			_hit_enemy(e, dmg, d, 5.0, true)
 	if evo:
 		# 작은 불꽃이 연달아 터져요
@@ -3876,6 +3893,7 @@ func _pop_explode_small(at: Vector3, r: float, dmg: float) -> void:
 		_glow(at + Vector3(0, 0.4, 0), v, c, 0.12, 0.45, 7.0)
 	for e in enemies:
 		if e["dead"] < 0.0 and (e["pos"] as Vector3).distance_to(at) < r + 0.3:
+			dmg_src = "pop"
 			_hit_enemy(e, dmg, e["pos"] - at, 3.0, true)
 	_play("pop", 1.8, -9.0)
 
@@ -3924,6 +3942,7 @@ func _chain(from: Dictionary, n: int, dmg: float) -> void:
 			return
 		used[best] = true
 		_bolt(cur["pos"] + Vector3(0, 0.6, 0), best["pos"] + Vector3(0, 0.6, 0))
+		dmg_src = "yoyo_bolt"
 		_hit_enemy(best, dmg, best["pos"] - cur["pos"], 2.0, true)
 		cur = best
 	_play("zap", rng.randf_range(0.9, 1.2), -9.0)
@@ -3959,6 +3978,7 @@ func _update_bullets(dt: float) -> void:
 				continue
 			if Vector2(e["pos"].x - b["pos"].x, e["pos"].z - b["pos"].z).length() < e["radius"] + 0.12 * b["size"]:
 				b["hit"].append(e)
+				dmg_src = "gun"
 				_hit_enemy(e, b["dmg"], b["dir"], 5.5)
 				if b["splash"] > 0.0 and rng.randf() < b["splash_p"]:
 					_splash(e["pos"], b["splash"] * area_mult(), e, b["dmg"] * 0.6)
@@ -3983,6 +4003,7 @@ func _splash(pos: Vector3, r: float, skip: Dictionary, dmg: float) -> void:
 			continue
 		var d: Vector3 = e["pos"] - pos
 		if d.length() < r:
+			dmg_src = "gun_splash"
 			_hit_enemy(e, dmg, d, 3.0, true)
 
 # =========================================================
@@ -4368,6 +4389,7 @@ func _player_hurt(from: Vector3, amount := 1) -> void:
 		for e in enemies:
 			var d: Vector3 = e["pos"] - player.position
 			if d.length() < 6.0:
+				dmg_src = "nametag"
 				_hit_enemy(e, 80.0, d, 10.0, true)
 		_refresh_ui()
 	elif hp <= 0:
@@ -5651,8 +5673,10 @@ func _evo_boom() -> void:
 	for e in enemies:
 		var d: Vector3 = e["pos"] - player.position
 		if d.length() < 9.0 and e["kind"] != "boss":
+			dmg_src = "evo_boom"
 			_hit_enemy(e, 120.0 + level * 6.0, d, 12.0, true)
 		elif e["kind"] == "boss":
+			dmg_src = "evo_boom"
 			_hit_enemy(e, 400.0, d, 3.0, true)
 
 func _boss_aura() -> void:
@@ -5694,6 +5718,7 @@ func _evo_fx() -> void:
 	for e in enemies:
 		var d: Vector3 = e["pos"] - player.position
 		if d.length() < 5.0:
+			dmg_src = "evo_fx"
 			_hit_enemy(e, 30.0, d, 9.0, true)
 
 func _end_game(win: bool) -> void:
@@ -5721,6 +5746,13 @@ func _end_game(win: bool) -> void:
 				rec["news"].append(tr("새 진화 비법: ") + MAINS[id]["evo"] + "!")
 	if auto_play:
 		print("END missions=%d " % missions_done + "stage=%s mod=%s gacha=%d coins=%d chests=%d elites=%d " % [stage, day_mod, gacha_used, run_coins, chests_opened, elites_killed] + "win=%s t=%d kills=%d lv=%d mains=%s sup=%s evo=%s" % [win, int(elapsed), kills, level, mains, supports, evolved.keys()])
+		var dl := []
+		var dtot := 0.0
+		for k in dmg_log:
+			dtot += dmg_log[k]
+		for k in dmg_log:
+			dl.append("%s=%d%%" % [k, int(100.0 * dmg_log[k] / maxf(1.0, dtot))])
+		print("DMG " + " ".join(dl))
 		get_tree().quit()
 		return
 	end_panel = Control.new()
