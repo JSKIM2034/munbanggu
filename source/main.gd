@@ -115,8 +115,8 @@ const MAINS_KO := {
 		"evo_desc": "비비탄이 쉬지 않고 쏟아져요! 절반은 옆 귀신에게 튕겨요",
 		"desc": ["약하지만 아주 빠르게 비비탄을 쏴요", "쏘는 속도 +30%", "피해 +40%", "2발씩 쏴요", "30% 확률로 옆 귀신에게 튕겨요"]},
 	"block": {"name": "조립 블록", "icon": "블", "col": "#43c06b", "partner": "manual", "evo": "블록 성",
-		"evo_desc": "블록 성을 쌓아요! 성이 귀신에게 블록을 던지고, 둘레에 블록이 깔려요",
-		"desc": ["바닥에 블록을 흩뿌려요. 밟은 귀신은 아야! 하고 멈칫해요", "블록 +2개", "피해 +40%", "더 오래 남고 더 오래 멈칫해요", "블록 +3개, 더 크게"]},
+		"evo_desc": "하늘에서 블록 성이 쿵! 성이 귀신에게 블록을 던지고, 둘레에 블록이 깔려요",
+		"desc": ["하늘에서 블록이 쿵! 떨어져 귀신을 때려요. 떨어진 블록을 밟으면 아야!", "블록 +2개", "피해 +40%", "더 오래 남고 더 오래 멈칫해요", "블록 +3개, 더 크게"]},
 }
 var MAINS: Dictionary = Save.trd(MAINS_KO)
 const SUPPORTS_KO := {
@@ -595,7 +595,13 @@ func merge(list: Array) -> ArrayMesh:
 		var a := m.surface_get_arrays(0)
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var ix := PackedInt32Array()
+		if a[Mesh.ARRAY_INDEX] != null:
+			ix = a[Mesh.ARRAY_INDEX]
+		else:
+			# 인덱스 없는 메시(별 등)는 차례대로
+			for k in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+				ix.append(k)
 		var base := verts.size()
 		var nb := t.basis.inverse().transposed()
 		for i in v.size():
@@ -1575,32 +1581,53 @@ func _top_mesh(c1: Color, c2: Color) -> ArrayMesh:
 	return merge(L)
 
 # ---------- 90년대 문방구 장난감 모양 (2026-12-09) ----------
+func _flat_star(r_out: float, r_in: float, y: float) -> ArrayMesh:
+	# 납작한 5각 별 (위아래 양면)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var pts: Array = []
+	for i in 10:
+		var a := -PI / 2 + TAU * i / 10.0
+		var r := r_out if i % 2 == 0 else r_in
+		pts.append(Vector3(cos(a) * r, y, sin(a) * r))
+	var c := Vector3(0, y, 0)
+	for i in 10:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[(i + 1) % 10]
+		for tri in [[c, a, b], [c, b, a]]:
+			var n: Vector3 = ((tri[1] - tri[0]) as Vector3).cross(tri[2] - tri[0]).normalized()
+			for v in tri:
+				verts.append(v)
+				norms.append(n)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return am
+
 func _round_ddakji_mesh(c1: Color, c2: Color, rainbow := false) -> ArrayMesh:
-	# 동그란 그림 딱지: 두꺼운 테두리 + 가운데 그림(햇살 무늬와 동그라미)
+	# 그림 딱지: 누런 골판지 테두리 + 분홍 바탕 + 번개 무늬 + 남색 테두리의 노란 별 (사용자 그림)
 	var L: Array = []
-	L.append([_cyl(0.19, 0.045, -1, 20), T(Vector3.ZERO), c2])
-	L.append([_cyl(0.165, 0.05, -1, 20), T(Vector3.ZERO), c1])
-	if rainbow:
-		for i in 10:
-			var a := TAU * i / 10.0
-			L.append([_box(Vector3(0.07, 0.054, 0.05)), T(Vector3(cos(a) * 0.15, 0, sin(a) * 0.15), Vector3(0, -rad_to_deg(a), 0)), Color.from_hsv(i / 10.0, 0.6, 1.0)])
-	for i in 8:
-		var a := TAU * i / 8.0
-		L.append([_box(Vector3(0.11, 0.052, 0.018)), T(Vector3(cos(a) * 0.08, 0, sin(a) * 0.08), Vector3(0, -rad_to_deg(a), 0)), Color(1, 1, 1)])
-	L.append([_cyl(0.06, 0.056, -1, 14), T(Vector3.ZERO), Color("#ffd23f")])
-	L.append([_cyl(0.035, 0.06, -1, 12), T(Vector3.ZERO), Color("#e8433a")])
-	L.append([_sph(0.012, -1, 6, 3), T(Vector3(-0.012, 0.032, -0.01)), Color("#3a2148")])
-	L.append([_sph(0.012, -1, 6, 3), T(Vector3(0.012, 0.032, -0.01)), Color("#3a2148")])
+	L.append([_cyl(0.2, 0.05, -1, 24), T(Vector3.ZERO), Color("#d9b27a")])
+	L.append([_cyl(0.18, 0.054, -1, 24), T(Vector3.ZERO), c1])
+	for i in 10:
+		var a := TAU * i / 10.0 + 0.3
+		var zc: Color = Color.from_hsv(i / 10.0, 0.6, 1.0) if rainbow else (Color("#ffd23f") if i % 2 == 0 else Color("#3fa0e8"))
+		L.append([_box(Vector3(0.05, 0.056, 0.022)), T(Vector3(cos(a) * 0.14, 0, sin(a) * 0.14), Vector3(0, -rad_to_deg(a) + 30, 0)), zc])
+	L.append([_flat_star(0.15, 0.065, 0.029), T(Vector3.ZERO), Color("#2b3a8f")])
+	L.append([_flat_star(0.12, 0.05, 0.032), T(Vector3.ZERO), c2])
 	return merge(L)
 
-func _light_yoyo_mesh(c: Color, light: Color) -> ArrayMesh:
-	# 불빛 요요: 반투명해 보이는 두 짝 + 가운데 반짝이 불빛
+func _light_yoyo_mesh(c: Color, light: Color, c2 := Color("#3fe0e0")) -> ArrayMesh:
+	# 불빛 요요: 분홍 한 짝 + 하늘색 한 짝, 가운데 노란 불빛 (사용자 그림)
 	var L: Array = []
-	L.append([_cyl(0.17, 0.07, 0.12, 18), T(Vector3(0, 0.065, 0)), c])
-	L.append([_cyl(0.12, 0.07, 0.17, 18), T(Vector3(0, -0.065, 0)), c])
-	L.append([_cyl(0.175, 0.012, -1, 18), T(Vector3(0, 0.1, 0)), Color(1, 1, 1)])
-	L.append([_cyl(0.11, 0.014, -1, 16), T(Vector3(0, 0.104, 0)), c.lightened(0.45)])
-	L.append([_cyl(0.06, 0.02, -1, 12), T(Vector3(0, 0.11, 0)), light * 2.6])
+	L.append([_cyl(0.17, 0.07, 0.12, 20), T(Vector3(0, 0.065, 0)), c])
+	L.append([_cyl(0.12, 0.07, 0.17, 20), T(Vector3(0, -0.065, 0)), c2])
+	L.append([_cyl(0.13, 0.012, -1, 20), T(Vector3(0, 0.103, 0)), c.lightened(0.35)])
+	L.append([_cyl(0.075, 0.016, -1, 16), T(Vector3(0, 0.108, 0)), light * 1.6])
+	L.append([_cyl(0.04, 0.02, -1, 12), T(Vector3(0, 0.114, 0)), Color(3.0, 2.6, 1.2)])
 	L.append([_cyl(0.04, 0.06), T(Vector3.ZERO), Color.WHITE])
 	return merge(L)
 
@@ -1609,14 +1636,16 @@ func _rubber_plane_mesh(wing: Color, tip: Color, evo := false) -> ArrayMesh:
 	var wood := Color("#d6a96a")
 	var L: Array = []
 	L.append([_box(Vector3(0.026, 0.03, 0.62)), T(Vector3(0, 0, 0.02)), wood])
-	L.append([_box(Vector3(0.012, 0.012, 0.46)), T(Vector3(0, -0.03, 0.02)), Color("#c9503a")])
+	L.append([_box(Vector3(0.016, 0.016, 0.46)), T(Vector3(0, -0.03, 0.02)), Color("#ffd23f")])
 	var span := 0.84 if evo else 0.72
 	L.append([_box(Vector3(span, 0.014, 0.2)), T(Vector3(0, 0.045, -0.06)), wing])
 	L.append([_box(Vector3(span * 0.18, 0.016, 0.202)), T(Vector3(-span * 0.41, 0.06, -0.06), Vector3(0, 0, 8)), tip])
-	L.append([_box(Vector3(span * 0.18, 0.016, 0.202)), T(Vector3(span * 0.41, 0.06, -0.06), Vector3(0, 0, -8)), tip])
+	L.append([_box(Vector3(span * 0.18, 0.016, 0.202)), T(Vector3(span * 0.41, 0.06, -0.06), Vector3(0, 0, -8)), Color("#3f6fe8") if not evo else tip])
 	L.append([_box(Vector3(0.012, 0.03, 0.1)), T(Vector3(0, 0.025, -0.06)), wood.darkened(0.2)])
 	L.append([_box(Vector3(0.26, 0.01, 0.08)), T(Vector3(0, 0.02, 0.29)), wing])
-	L.append([_box(Vector3(0.01, 0.1, 0.08)), T(Vector3(0, 0.07, 0.3)), tip])
+	L.append([_box(Vector3(0.06, 0.012, 0.082)), T(Vector3(-0.11, 0.022, 0.29)), tip])
+	L.append([_box(Vector3(0.06, 0.012, 0.082)), T(Vector3(0.11, 0.022, 0.29)), Color("#3f6fe8") if not evo else tip])
+	L.append([_box(Vector3(0.01, 0.1, 0.08)), T(Vector3(0, 0.07, 0.3)), wood])
 	L.append([_box(Vector3(0.04, 0.04, 0.05)), T(Vector3(0, 0, -0.3)), Color("#8a5a2b")])
 	if evo:
 		for i in 5:
@@ -1625,23 +1654,23 @@ func _rubber_plane_mesh(wing: Color, tip: Color, evo := false) -> ArrayMesh:
 
 func _propeller_mesh(c: Color) -> ArrayMesh:
 	var L: Array = []
-	L.append([_box(Vector3(0.3, 0.035, 0.012)), T(Vector3.ZERO, Vector3(0, 12, 0)), c])
-	L.append([_sph(0.022, -1, 6, 3), T(Vector3(0, 0, -0.01)), Color("#f5f5f5")])
+	for i in 3:
+		L.append([_box(Vector3(0.16, 0.045, 0.012)), T(Vector3(0, 0, 0), Vector3(0, 0, 120 * i)) * T(Vector3(0.08, 0, 0), Vector3(0, 15, 0)), c])
+	L.append([_sph(0.024, -1, 6, 3), T(Vector3(0, 0, -0.01)), c.darkened(0.2)])
 	return merge(L)
 
 func _top88_mesh() -> ArrayMesh:
-	# 88팽이: 나무 몸통에 색 띠를 칠하고, 아래는 쇠심. 위에서 보면 알록달록 동심원
-	var wood := Color("#e0b077")
+	# 형광 플라스틱 팽이: 초록, 노랑, 분홍 띠를 겹친 팽이 + 노란 꼭지에 감은 줄 + 쇠심 (사용자 그림)
 	var L: Array = []
-	L.append([_cyl(0.21, 0.06, 0.21, 22), T(Vector3(0, 0.1, 0)), wood])
-	var bands := [[0.2, Color("#e8433a")], [0.155, Color("#ffd23f")], [0.11, Color("#3f7fe8")], [0.065, Color("#2fc79a")]]
-	for i in bands.size():
-		L.append([_cyl(bands[i][0], 0.012, -1, 22), T(Vector3(0, 0.132 + i * 0.004, 0)), bands[i][1]])
-	L.append([_cyl(0.21, 0.24, 0.035, 20), T(Vector3(0, -0.05, 0)), wood.darkened(0.08)])
-	L.append([_cyl(0.175, 0.035, 0.15, 20), T(Vector3(0, -0.0, 0)), Color("#e8433a")])
-	L.append([_cyl(0.11, 0.03, 0.09, 18), T(Vector3(0, -0.09, 0)), Color("#3f7fe8")])
-	L.append([_cyl(0.022, 0.1, 0.004, 8), T(Vector3(0, -0.2, 0)), Color("#d0d4de")])
-	L.append([_cyl(0.035, 0.06, 0.04, 10), T(Vector3(0, 0.17, 0)), wood.darkened(0.25)])
+	var bands := [[0.21, 0.2, 0.05, Color("#7ee03a")], [0.2, 0.17, 0.08, Color("#ff3fa8")], [0.17, 0.12, 0.11, Color("#ffe14a")], [0.12, 0.06, 0.135, Color("#7ee03a")]]
+	for bd in bands:
+		L.append([_cyl(bd[1], 0.03, bd[0], 24), T(Vector3(0, bd[2], 0)), bd[3]])
+	L.append([_cyl(0.21, 0.08, 0.2, 24), T(Vector3(0, 0.0, 0)), Color("#ffe14a")])
+	L.append([_cyl(0.2, 0.06, 0.12, 24), T(Vector3(0, -0.07, 0)), Color("#7ee03a")])
+	L.append([_cyl(0.12, 0.05, 0.04, 20), T(Vector3(0, -0.125, 0)), Color("#ff3fa8")])
+	L.append([_cyl(0.025, 0.08, 0.004, 8), T(Vector3(0, -0.19, 0)), Color("#d0d4de")])
+	L.append([_cyl(0.05, 0.06), T(Vector3(0, 0.17, 0)), Color("#d9c08a")])
+	L.append([_cyl(0.035, 0.04), T(Vector3(0, 0.215, 0)), Color("#ffd23f")])
 	return merge(L)
 
 func _gear_top_mesh() -> ArrayMesh:
@@ -1663,18 +1692,17 @@ func _gear_top_mesh() -> ArrayMesh:
 	return merge(L)
 
 func _popspin_mesh() -> ArrayMesh:
-	# 팽이탄: 빨강 노랑 종이로 감은 작은 팽이 모양 폭죽 + 심지
+	# 팽이탄: 위는 빨강, 아래는 노랑 종이로 감은 팽이 모양 폭죽 + 초록 심지 (사용자 그림)
 	var L: Array = []
-	L.append([_cyl(0.09, 0.05, 0.09, 14), T(Vector3(0, 0.03, 0)), Color("#e8433a")])
-	L.append([_cyl(0.091, 0.022, 0.091, 14), T(Vector3(0, 0.03, 0)), Color("#ffd23f")])
-	L.append([_cyl(0.09, 0.06, 0.02, 14), T(Vector3(0, -0.025, 0)), Color("#e8433a").darkened(0.1)])
-	L.append([_box(Vector3(0.012, 0.08, 0.012)), T(Vector3(0, 0.09, 0), Vector3(0, 0, 20)), Color("#5a4030")])
+	L.append([_cyl(0.06, 0.07, 0.1, 8), T(Vector3(0, 0.06, 0)), Color("#e8433a")])
+	L.append([_cyl(0.1, 0.06, 0.05, 8), T(Vector3(0, -0.005, 0)), Color("#ffd23f")])
+	L.append([_box(Vector3(0.014, 0.08, 0.014)), T(Vector3(0, 0.13, 0), Vector3(0, 0, 15)), Color("#2f8f4a")])
 	return merge(L)
 
 func _minicar_mesh(body: Color, stripe: Color, wing: Color) -> ArrayMesh:
 	# 경주용 미니카 (앞이 -Z): 낮은 차체, 까만 바퀴 4개, 옆 범퍼 롤러, 뒤 날개
 	var L: Array = []
-	L.append([_box(Vector3(0.2, 0.045, 0.44)), T(Vector3(0, 0.05, 0)), Color("#3a3a42")])
+	L.append([_box(Vector3(0.2, 0.045, 0.44)), T(Vector3(0, 0.05, 0)), Color("#202024")])
 	L.append([_box(Vector3(0.19, 0.07, 0.3)), T(Vector3(0, 0.1, 0.02)), body])
 	L.append([_box(Vector3(0.17, 0.035, 0.13)), T(Vector3(0, 0.09, -0.18), Vector3(-14, 0, 0)), body])
 	L.append([_box(Vector3(0.045, 0.074, 0.42)), T(Vector3(0, 0.103, -0.02)), stripe])
@@ -1703,53 +1731,61 @@ func _brick_mesh(c: Color) -> ArrayMesh:
 	return merge(L)
 
 func _castle_mesh() -> ArrayMesh:
-	# 블록 성: 블록을 쌓은 작은 성탑 + 톱니 모양 꼭대기 + 깃발
+	# 블록 성 (사용자 그림): 초록 받침, 노란 벽, 파란 톱니 꼭대기, 아치 문, 빨간 깃발
 	var L: Array = []
 	var w := 0.9
-	var n := 3
-	for layer in 5:
-		for i in n:
-			for side in 4:
-				var off := -w / 2.0 + w * (i + 0.5) / n
-				var pos := Vector3(off, 0.1 + layer * 0.2, -w / 2.0)
-				var b := Basis(Vector3.UP, PI / 2.0 * side)
-				var c := Color(BRICK_COLS[(layer + i + side) % 4])
-				L.append([_box(Vector3(w / n - 0.01, 0.19, 0.3)), Transform3D(b, b * pos), c])
-	for i in 4:
+	L.append([_box(Vector3(w + 0.3, 0.1, w + 0.3)), T(Vector3(0, 0.05, 0)), Color("#2fb85a")])
+	for x in [-0.4, -0.13, 0.13, 0.4]:
+		for z in [-0.4, -0.13, 0.13, 0.4]:
+			if absf(x) > 0.3 or absf(z) > 0.3:
+				L.append([_cyl(0.05, 0.06, -1, 10), T(Vector3(x * 1.3, 0.13, z * 1.3)), Color("#3fd070")])
+	for layer in 4:
 		for side in 4:
+			for i in 3:
+				var pos := Vector3(-w / 2.0 + w * (i + 0.5) / 3.0, 0.2 + layer * 0.19, -w / 2.0)
+				var bs := Basis(Vector3.UP, PI / 2.0 * side)
+				var c := Color("#ffd23f") if (layer + i) % 3 != 2 else Color("#e8433a")
+				L.append([_box(Vector3(w / 3.0 - 0.01, 0.18, 0.28)), Transform3D(bs, bs * pos), c])
+	for side in 4:
+		for i in 4:
 			if i % 2 == 0:
-				var pos2 := Vector3(-w / 2.0 + w * (i + 0.5) / 4.0, 1.12, -w / 2.0)
+				var pos2 := Vector3(-w / 2.0 + w * (i + 0.5) / 4.0 + 0.1, 1.02, -w / 2.0)
 				var b2 := Basis(Vector3.UP, PI / 2.0 * side)
-				L.append([_box(Vector3(0.2, 0.2, 0.28)), Transform3D(b2, b2 * pos2), Color(BRICK_COLS[(i + side) % 4])])
-				L.append([_cyl(0.05, 0.06, -1, 10), Transform3D(b2, b2 * (pos2 + Vector3(0, 0.12, 0))), Color(BRICK_COLS[(i + side) % 4]).lightened(0.15)])
-	L.append([_box(Vector3(w - 0.3, 0.05, w - 0.3)), T(Vector3(0, 0.97, 0)), Color("#8a8a96")])
-	L.append([_box(Vector3(0.24, 0.32, 0.05)), T(Vector3(0, 0.16, -w / 2.0 - 0.13)), Color("#4a2f22")])
-	L.append([_cyl(0.02, 0.8), T(Vector3(0, 1.4, 0)), Color("#f5f5f5")])
-	L.append([_box(Vector3(0.32, 0.18, 0.02)), T(Vector3(0.17, 1.68, 0)), Color("#e8433a")])
+				L.append([_box(Vector3(0.22, 0.2, 0.28)), Transform3D(b2, b2 * pos2), Color("#2f6fe8")])
+				L.append([_cyl(0.05, 0.06, -1, 10), Transform3D(b2, b2 * (pos2 + Vector3(0, 0.12, 0))), Color("#4f8fff")])
+	L.append([_box(Vector3(w - 0.25, 0.05, w - 0.25)), T(Vector3(0, 0.9, 0)), Color("#2f6fe8")])
+	L.append([_box(Vector3(0.24, 0.34, 0.05)), T(Vector3(0, 0.3, -w / 2.0 - 0.13)), Color("#4a2f22")])
+	L.append([_cyl(0.12, 0.05, -1, 12), T(Vector3(0, 0.47, -w / 2.0 - 0.13), Vector3(90, 0, 0)), Color("#4a2f22")])
+	L.append([_cyl(0.02, 0.8), T(Vector3(0, 1.3, 0)), Color("#e8433a")])
+	L.append([_box(Vector3(0.32, 0.18, 0.02)), T(Vector3(0.17, 1.58, 0)), Color("#e8433a")])
 	return merge(L)
 
 func _pump_gun_mesh(evo: bool) -> ArrayMesh:
-	# 펌프 물총 (앞이 +Z): 몸통 위에 물통, 앞쪽 총구, 손잡이. 펌프는 따로 움직여요
-	var body := Color("#3fb0ff") if not evo else Color("#ff5a4a")
+	# 펌프 물총 (앞이 +Z, 사용자 그림): 파란 몸통과 손잡이, 위에 하늘색 캡슐 물통 + 노란 뚜껑, 주황 총구. 펌프는 따로 움직여요
+	var body := Color("#2f6fe8") if not evo else Color("#e8433a")
 	var L: Array = []
-	L.append([_box(Vector3(0.15, 0.12, 0.38)), T(Vector3(0, 0, 0.0)), body])
-	L.append([_cyl(0.034, 0.2), T(Vector3(0, 0.0, 0.27), Vector3(90, 0, 0)), Color("#ffd23f")])
-	L.append([_cyl(0.045, 0.05), T(Vector3(0, 0.0, 0.38), Vector3(90, 0, 0)), Color("#ff8a3d")])
-	var tanks := [0.0] if not evo else [-0.075, 0.075]
+	L.append([_box(Vector3(0.13, 0.12, 0.36)), T(Vector3(0, 0, 0.02)), body])
+	L.append([_box(Vector3(0.1, 0.1, 0.12)), T(Vector3(0, 0.0, 0.24)), body])
+	L.append([_cyl(0.05, 0.06), T(Vector3(0, 0.0, 0.32), Vector3(90, 0, 0)), Color("#ff7a1a")])
+	L.append([_cyl(0.03, 0.062), T(Vector3(0, 0.0, 0.322), Vector3(90, 0, 0)), Color("#b84a0a")])
+	L.append([_box(Vector3(0.08, 0.17, 0.09)), T(Vector3(0, -0.12, -0.1), Vector3(-18, 0, 0)), body.darkened(0.1)])
+	L.append([_box(Vector3(0.025, 0.06, 0.03)), T(Vector3(0, -0.08, -0.01)), Color("#ffd23f")])
+	var tanks := [0.0] if not evo else [-0.07, 0.07]
 	for x in tanks:
-		L.append([_cyl(0.085 if not evo else 0.07, 0.26), T(Vector3(x, 0.13, -0.02), Vector3(90, 0, 0)), Color("#9be6ff")])
-		L.append([_cyl(0.06, 0.2), T(Vector3(x, 0.16, -0.02), Vector3(90, 0, 0)), Color("#d9f6ff")])
-		L.append([_cyl(0.04, 0.05), T(Vector3(x, 0.22, -0.1)), Color("#ffd23f")])
-	L.append([_box(Vector3(0.07, 0.16, 0.085)), T(Vector3(0, -0.11, -0.12), Vector3(-14, 0, 0)), Color("#ffd23f")])
-	L.append([_box(Vector3(0.02, 0.06, 0.03)), T(Vector3(0, -0.08, -0.04)), Color("#ff8a3d")])
-	L.append([_cyl(0.016, 0.3), T(Vector3(0, -0.07, 0.17), Vector3(90, 0, 0)), Color("#d8dce6")])
+		var r := 0.085 if not evo else 0.065
+		L.append([_cyl(r, 0.2), T(Vector3(x, 0.14, -0.02), Vector3(90, 0, 0)), Color("#7fe6f0")])
+		L.append([_sph(r, -1, 12, 6), T(Vector3(x, 0.14, 0.08)), Color("#7fe6f0")])
+		L.append([_sph(r, -1, 12, 6), T(Vector3(x, 0.14, -0.12)), Color("#7fe6f0")])
+		L.append([_cyl(r * 0.55, 0.18), T(Vector3(x, 0.17, -0.02), Vector3(90, 0, 0)), Color("#d4fbff")])
+		L.append([_cyl(0.035, 0.03), T(Vector3(x, 0.14 + r, -0.12)), body])
+		L.append([_cyl(0.045, 0.04), T(Vector3(x, 0.17 + r, -0.12)), Color("#ffd23f")])
 	return merge(L)
 
 func _pump_handle_mesh() -> ArrayMesh:
 	var L: Array = []
-	L.append([_box(Vector3(0.11, 0.07, 0.15)), T(Vector3.ZERO), Color("#ff8a3d")])
-	for z in [-0.045, 0.0, 0.045]:
-		L.append([_box(Vector3(0.115, 0.075, 0.015)), T(Vector3(0, 0, z)), Color("#e06a1f")])
+	L.append([_cyl(0.055, 0.16), T(Vector3.ZERO, Vector3(90, 0, 0)), Color("#ff7a1a")])
+	for z in [-0.05, -0.017, 0.017, 0.05]:
+		L.append([_cyl(0.06, 0.014), T(Vector3(0, 0, z), Vector3(90, 0, 0)), Color("#e0600a")])
 	return merge(L)
 
 func _pistol_mesh(evo: bool) -> ArrayMesh:
@@ -1759,7 +1795,8 @@ func _pistol_mesh(evo: bool) -> ArrayMesh:
 	L.append([_box(Vector3(0.07, 0.06, 0.26)), T(Vector3(0, 0.03, 0.02)), black])
 	L.append([_box(Vector3(0.066, 0.04, 0.2)), T(Vector3(0, -0.015, 0.0)), Color("#3c3c46")])
 	L.append([_box(Vector3(0.06, 0.15, 0.08)), T(Vector3(0, -0.09, -0.08), Vector3(-15, 0, 0)), Color("#25252c")])
-	L.append([_box(Vector3(0.074, 0.064, 0.03)), T(Vector3(0, 0.03, 0.155)), Color("#ff7a1a")])
+	L.append([_cyl(0.04, 0.05), T(Vector3(0, 0.03, 0.16), Vector3(90, 0, 0)), Color("#ff7a1a")])
+	L.append([_cyl(0.022, 0.052), T(Vector3(0, 0.03, 0.161), Vector3(90, 0, 0)), Color("#8a3a0a")])
 	L.append([_box(Vector3(0.012, 0.04, 0.05)), T(Vector3(0, -0.05, 0.01)), Color("#25252c")])
 	for z in [-0.06, -0.03]:
 		L.append([_box(Vector3(0.072, 0.05, 0.008)), T(Vector3(0, 0.035, z)), Color("#4a4a55")])
@@ -1898,27 +1935,29 @@ varying vec4 cu;
 void vertex(){ cu = INSTANCE_CUSTOM; }
 void fragment(){ float d = length(UV - 0.5) * 2.0; float r = smoothstep(0.72, 0.8, d) * (1.0 - smoothstep(0.92, 1.0, d)); ALBEDO = cu.rgb; ALPHA = r * cu.a + (1.0 - smoothstep(0.0, 0.8, d)) * cu.a * 0.12; }
 """)
-	plane_mesh = _rubber_plane_mesh(Color("#cfe6ff"), Color("#ff6a4a"))
+	plane_mesh = _rubber_plane_mesh(Color("#f7f3ea"), Color("#e8433a"))
 	crane_mesh = _rubber_plane_mesh(Color("#fff3b0"), Color("#ff9ab8"), true)
 	prop_mesh = _propeller_mesh(Color("#e8433a"))
 	popspin_mesh = _popspin_mesh()
-	car_mesh = _minicar_mesh(Color("#ff9a2f"), Color("#f5f5f5"), Color("#2f6fe0"))
+	car_mesh = _minicar_mesh(Color("#ff7a1a"), Color("#f5f5f5"), Color("#ff7a1a"))
 	car_evo_mesh = _minicar_mesh(Color("#e8323a"), Color("#ffd23f"), Color("#202024"))
 	brick_meshes.clear()
 	for bc in BRICK_COLS:
 		brick_meshes.append(_brick_mesh(Color(bc)))
 	castle_mesh = _castle_mesh()
 	var PP: Array = []
-	PP.append([_sph(0.1, -1, 8, 4), T(Vector3.ZERO), Color("#ff4f4f")])
-	PP.append([_sph(0.06, -1, 6, 3), T(Vector3(0.05, 0.06, 0.03)), Color("#fff3e0")])
+	# 콩알탄: 하얀 종이를 비틀어 싼 작은 꾸러미 (사용자 그림)
+	PP.append([_sph(0.1, -1, 8, 4), T(Vector3.ZERO), Color("#f4f1ea")])
+	PP.append([_cyl(0.015, 0.08, 0.05, 6), T(Vector3(0, 0.1, 0)), Color("#e6e1d6")])
+	PP.append([_cyl(0.04, 0.02, 0.015, 6), T(Vector3(0, 0.15, 0)), Color("#f4f1ea")])
 	pop_mesh = merge(PP)
 	mat_vc_2s = mat_vc.duplicate()
 	mat_vc_2s.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat_vc_2s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ddakji_mesh = _round_ddakji_mesh(Color("#3f7fe8"), Color("#ff7aa8"))
-	ddakji_gold_mesh = _round_ddakji_mesh(Color("#ffc928"), Color("#fff3b0"), true)
-	yoyo_mesh = _light_yoyo_mesh(Color("#2fc79a"), Color(1.0, 0.4, 0.9))
-	yoyo_evo_mesh = _light_yoyo_mesh(Color("#ffd23f"), Color(0.5, 0.9, 1.0))
+	ddakji_mesh = _round_ddakji_mesh(Color("#ff4f9a"), Color(1.25, 1.05, 0.35))
+	ddakji_gold_mesh = _round_ddakji_mesh(Color("#ffc928"), Color("#fff8d0"), true)
+	yoyo_mesh = _light_yoyo_mesh(Color("#ff3fa8"), Color(1.0, 0.6, 0.2))
+	yoyo_evo_mesh = _light_yoyo_mesh(Color("#ffd23f"), Color(0.5, 0.9, 1.0), Color("#7f6fff"))
 	top_mesh = _top88_mesh()
 	top_evo_mesh = _gear_top_mesh()
 
@@ -3769,12 +3808,20 @@ func _weapon_block(dt: float) -> void:
 				cm.mesh = castle_mesh
 				cm.material_override = mat_vc
 				add_child(cm)
-				castles.append({"node": cm, "pos": center, "t": 0.0, "life": 6.5, "throw": 0.3, "dmg": bs["dmg"] * 1.1})
-				_puff(center + Vector3(0, 0.3, 0), 0.6, 0.5, Color(0.95, 0.9, 0.8, 0.7))
-				_ring(center, Color(0.4, 1.0, 0.5, 0.9), 0.3, 1.6, 0.4)
+				cm.position = center + Vector3(0, 8.0, 0)
+				castles.append({"node": cm, "pos": center, "t": -0.4, "life": 6.5, "throw": 0.3, "dmg": bs["dmg"] * 1.1, "landed": false})
+				_ring(center, Color(0.2, 0.15, 0.3, 0.55), 1.4, 0.6, 0.4)
+			var cands: Array = []
+			for e in enemies:
+				if e["dead"] < 0.0 and not e.has("prop") and (e["pos"] as Vector3).distance_to(player.position) < 7.5:
+					cands.append(e)
 			for i in int(bs["count"]):
 				var land: Vector3
-				if bs["castle"]:
+				if not bs["castle"] and i % 2 == 0 and cands.size() > 0:
+					# 하늘에서 귀신 머리 위로 쿵!
+					var ce: Dictionary = cands[rng.randi() % cands.size()]
+					land = (ce["pos"] as Vector3) + (ce["vel"] as Vector3) * 0.3 + Vector3(rng.randf_range(-0.3, 0.3), 0, rng.randf_range(-0.3, 0.3))
+				elif bs["castle"]:
 					var a: float = TAU * i / float(bs["count"]) + rng.randf_range(-0.2, 0.2)
 					land = center + Vector3(cos(a), 0, sin(a)) * rng.randf_range(1.2, 2.3)
 				elif i % 2 == 0:
@@ -3791,7 +3838,8 @@ func _weapon_block(dt: float) -> void:
 				mi.mesh = brick_meshes[rng.randi() % brick_meshes.size()]
 				mi.material_override = mat_vc
 				add_child(mi)
-				bricks.append({"node": mi, "from": center + Vector3(0, 0.9, 0), "pos": land, "t": -i * 0.03, "fly": 0.32, "life": bs["life"],
+				_ring(land, Color(0.2, 0.15, 0.3, 0.5), 0.45 * bs["size"], 0.2, 0.42 + i * 0.06 + (0.4 if bs["castle"] else 0.0))
+				bricks.append({"node": mi, "from": land + Vector3(rng.randf_range(-0.4, 0.4), 7.5, rng.randf_range(-0.4, 0.4)), "pos": land, "t": -i * 0.06 - (0.45 if bs["castle"] else 0.0), "fly": 0.42, "life": bs["life"],
 					"dmg": bs["dmg"], "stun": bs["stun"], "size": bs["size"] * area_mult(), "uses": int(bs["uses"]), "hit": {}, "yaw": rng.randf() * TAU})
 			_play("kick", 1.7, -10.0)
 	for bk in bricks.duplicate():
@@ -3804,13 +3852,30 @@ func _weapon_block(dt: float) -> void:
 		mi.visible = true
 		if bk["t"] < bk["fly"]:
 			var k: float = bk["t"] / bk["fly"]
-			mi.position = (bk["from"] as Vector3).lerp(bk["pos"], k) + Vector3(0, sin(k * PI) * 1.0, 0)
-			mi.rotation = Vector3(k * 9.0, bk["yaw"] + k * 6.0, k * 4.0)
-			mi.scale = Vector3.ONE * 1.15 * sz
+			mi.position = (bk["from"] as Vector3).lerp(bk["pos"], k * k)
+			mi.rotation = Vector3(k * 7.0, bk["yaw"] + k * 5.0, k * 3.0)
+			mi.scale = Vector3.ONE * 1.25 * sz
 			continue
 		if not bk.has("landed"):
+			# 쿵! 떨어진 자리의 귀신을 때리고 멈칫하게 해요
 			bk["landed"] = true
-			_puff(bk["pos"] + Vector3(0, 0.1, 0), 0.18, 0.25, Color(0.95, 0.9, 0.8, 0.5))
+			var lp: Vector3 = bk["pos"]
+			_puff(lp + Vector3(0, 0.1, 0), 0.3, 0.3, Color(0.95, 0.9, 0.8, 0.6))
+			_ring(lp, Color(1.0, 1.0, 0.85, 0.8), 0.2, 0.9 * sz, 0.25)
+			shake = maxf(shake, 0.05)
+			for e in enemies:
+				if e["dead"] >= 0.0 or e.has("prop"):
+					continue
+				var dl: Vector3 = (e["pos"] as Vector3) - lp
+				dl.y = 0.0
+				if dl.length() < e["radius"] + 0.5 * sz:
+					bk["hit"][e] = bk["t"]
+					dmg_src = "block"
+					_hit_enemy(e, bk["dmg"] * 1.3, dl, 4.0)
+					if e["kind"] != "boss":
+						e["stun"] = maxf(float(e.get("stun", 0.0)), bk["stun"])
+			if Engine.get_process_frames() % 2 == 0:
+				_play("kick", rng.randf_range(0.7, 0.85), -9.0)
 		var left: float = bk["life"] - (bk["t"] - bk["fly"])
 		var bp: Vector3 = bk["pos"]
 		mi.position = bp
@@ -3845,10 +3910,28 @@ func _weapon_block(dt: float) -> void:
 		cs["t"] += dt
 		var cm: MeshInstance3D = cs["node"]
 		var cp: Vector3 = cs["pos"]
+		if cs["t"] < 0.0:
+			# 하늘에서 떨어지는 중
+			var kd: float = 1.0 + cs["t"] / 0.4
+			cm.position = cp + Vector3(0, 8.0 * (1.0 - kd * kd), 0)
+			cm.scale = Vector3.ONE * 1.3
+			continue
+		if not cs["landed"]:
+			# 쿵!! 성이 내려앉으며 주변 귀신을 때려요
+			cs["landed"] = true
+			_ring(cp, Color(0.5, 1.0, 0.6, 1.0), 0.3, 2.2, 0.45)
+			for j in 8:
+				_puff(cp + Vector3(cos(j * TAU / 8.0), 0.2, sin(j * TAU / 8.0)) * 0.9, 0.4, 0.45, Color(0.95, 0.9, 0.8, 0.7))
+			shake = maxf(shake, 0.25)
+			_play("blast", 0.6, -5.0)
+			for e in enemies:
+				if e["dead"] < 0.0 and Vector2(e["pos"].x - cp.x, e["pos"].z - cp.z).length() < e["radius"] + 1.5:
+					dmg_src = "block"
+					_hit_enemy(e, cs["dmg"] * 2.0, (e["pos"] as Vector3) - cp, 8.0, true)
 		cm.position = cp
-		var grow: float = clampf(cs["t"] / 0.3, 0.0, 1.0)
 		var fade: float = clampf((cs["life"] - cs["t"]) / 0.3, 0.0, 1.0)
-		cm.scale = Vector3(1.3, 1.3 * grow * fade, 1.3)
+		var grow: float = 1.0
+		cm.scale = Vector3(1.3, 1.3 * (1.0 + 0.25 * maxf(0.0, 1.0 - cs["t"] / 0.15) * -1.0) * fade, 1.3)
 		cs["throw"] -= dt
 		if cs["throw"] <= 0.0 and grow >= 1.0:
 			var best := {}
@@ -5355,13 +5438,38 @@ func _round_panel(col: Color, radius := 28, border := Color("#3a2148"), bw := 6)
 	s.shadow_offset = Vector2(0, 6)
 	return s
 
+# 무기 그림 아이콘 (2026-12-09 사용자가 만든 그림): 있으면 "img:무기" 를, 없으면 글자를 돌려줘요
+var icon_tex := {}
+func wicon(id: String) -> String:
+	if not icon_tex.has(id):
+		var path := "res://textures/icons/%s.png" % id
+		icon_tex[id] = load(path) if ResourceLoader.exists(path) else null
+	if icon_tex[id] != null:
+		return "img:" + id
+	return MAINS[id]["icon"] if MAINS.has(id) else "?"
+
 func _badge(parent: Control, icon: String, col: Color, size: float, pos: Vector2, gold := false) -> Panel:
 	var b := Panel.new()
-	b.add_theme_stylebox_override("panel", _round_panel(col, int(size * 0.25), Color("#ffd23f") if gold else Color("#3a2148"), 7 if gold else 4))
+	var is_img := icon.begins_with("img:")
+	b.add_theme_stylebox_override("panel", _round_panel(col.lerp(Color("#fff8e8"), 0.72) if is_img else col, int(size * 0.25), Color("#ffd23f") if gold else (col.darkened(0.2) if is_img else Color("#3a2148")), 7 if gold else 4))
 	b.position = pos
 	b.size = Vector2(size, size)
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(b)
+	if is_img:
+		var tr_ := TextureRect.new()
+		tr_.texture = icon_tex.get(icon.substr(4))
+		tr_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var m := size * 0.06
+		tr_.offset_left = m
+		tr_.offset_top = m
+		tr_.offset_right = -m
+		tr_.offset_bottom = -m
+		tr_.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(tr_)
+		return b
 	var l := _label(icon, int(size * 0.55), Color.WHITE, b, 8)
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -5617,7 +5725,7 @@ func _refresh_slots() -> void:
 	var x := 0.0
 	for id in main_order:
 		var d: Dictionary = MAINS[id]
-		var b := _badge(slot_box, d["icon"], Color(d["col"]), 62, Vector2(x, 0), evolved.has(id))
+		var b := _badge(slot_box, wicon(id), Color(d["col"]), 62, Vector2(x, 0), evolved.has(id))
 		var lvl := _label("★" if evolved.has(id) else str(mains[id]), 24, Color("#ffdf3d") if evolved.has(id) else Color.WHITE, b, 7)
 		lvl.position = Vector2(42, 38)
 		if evo_ready(id):
@@ -5891,7 +5999,7 @@ func _make_card(c: Dictionary) -> Button:
 			nm_t = d["evo"]
 			desc = d["evo_desc"]
 			tag = tr("진화!")
-			icon = d["icon"]
+			icon = wicon(c["id"])
 			col = Color("#ffc928")
 			setline = "%s Lv.5 + %s" % [d["name"], SUPPORTS[d["partner"]]["name"]]
 			gold = true
@@ -5901,7 +6009,7 @@ func _make_card(c: Dictionary) -> Button:
 			nm_t = d["name"]
 			desc = d["desc"][cur]
 			tag = tr("새로!") if cur == 0 else "Lv.%d > %d" % [cur, cur + 1]
-			icon = d["icon"]
+			icon = wicon(c["id"])
 			col = Color(d["col"])
 			var pn: String = SUPPORTS[d["partner"]]["name"]
 			setline = tr("세트 짝꿍: %s%s") % [pn, tr("  (있어요!)") if supports.has(d["partner"]) else ""]
@@ -6069,11 +6177,11 @@ func _card_info(c: Dictionary) -> Dictionary:
 	match c["type"]:
 		"evo":
 			var d: Dictionary = MAINS[c["id"]]
-			info = {"name": d["evo"], "desc": d["evo_desc"], "tag": tr("진화!"), "icon": d["icon"], "col": Color("#ffc928"), "gold": true}
+			info = {"name": d["evo"], "desc": d["evo_desc"], "tag": tr("진화!"), "icon": wicon(c["id"]), "col": Color("#ffc928"), "gold": true}
 		"main":
 			var d: Dictionary = MAINS[c["id"]]
 			var cur: int = mains.get(c["id"], 0)
-			info = {"name": d["name"], "desc": d["desc"][maxi(0, cur - 1)], "tag": "Lv.%d" % cur, "icon": d["icon"], "col": Color(d["col"]), "gold": false}
+			info = {"name": d["name"], "desc": d["desc"][maxi(0, cur - 1)], "tag": "Lv.%d" % cur, "icon": wicon(c["id"]), "col": Color(d["col"]), "gold": false}
 		"sup":
 			var d: Dictionary = SUPPORTS[c["id"]]
 			info = {"name": d["name"], "desc": d["desc"], "tag": "Lv.%d" % supports.get(c["id"], 0), "icon": d["icon"], "col": Color(d["col"]), "gold": false}
@@ -6136,7 +6244,7 @@ func _evo_cinematic(id: String) -> void:
 	evo_rays.scale = Vector2(0.01, 0.01)
 	evo_rays.create_tween().tween_property(evo_rays, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# 큰 배지
-	var badge := _badge(root, d["icon"], Color("#ffc928"), 220, vs / 2.0 - Vector2(110, 260), true)
+	var badge := _badge(root, wicon(evo_id), Color("#ffc928"), 220, vs / 2.0 - Vector2(110, 260), true)
 	badge.pivot_offset = Vector2(110, 110)
 	badge.scale = Vector2(0.1, 0.1)
 	var bt := badge.create_tween()

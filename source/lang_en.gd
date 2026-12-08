@@ -510,4 +510,6 @@ const EN := {
 	"블": "K",
 	"건": "V",
 	"설": "I",
+	"하늘에서 블록 성이 쿵! 성이 귀신에게 블록을 던지고, 둘레에 블록이 깔려요": "A block castle crashes down from the sky! It throws blocks at ghosts, with blocks scattered around it",
+	"하늘에서 블록이 쿵! 떨어져 귀신을 때려요. 떨어진 블록을 밟으면 아야!": "Blocks crash down from the sky onto ghosts. Step on a fallen block? Ouch!",
 }

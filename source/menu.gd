@@ -441,7 +441,7 @@ func _shop() -> void:
 		var lvl := Save.shop_lv(id)
 		var mx := Save.shop_max(id)
 		var row := _row(vb, 170, Color(it["col"]))
-		main._badge(row, it["icon"], Color(it["col"]), 110, Vector2(22, 30))
+		main._badge(row, main.wicon(id.substr(2)) if id.begins_with("w_") else it["icon"], Color(it["col"]), 110, Vector2(22, 30))
 		var nm := L(it["name"], 40, INK, row)
 		nm.position = Vector2(150, 22)
 		main._fit(nm, 290)
@@ -584,7 +584,7 @@ func _book() -> void:
 	for id in md:
 		var d: Dictionary = md[id]
 		var row := _row(vb, 150, Color(d["col"]))
-		main._badge(row, d["icon"], Color(d["col"]), 100, Vector2(22, 25))
+		main._badge(row, main.wicon(id), Color(d["col"]), 100, Vector2(22, 25))
 		var nm := L("%s Lv.5 + %s" % [d["name"], sd[d["partner"]]["name"]], 34, INK, row)
 		nm.position = Vector2(140, 16)
 		main._fit(nm, 490)
