@@ -469,7 +469,7 @@ const EN := {
 	"바닥에서 빙글빙글 돌며 불꽃을 뿜다가 펑! 크게 터져요": "Spins on the ground spraying sparks, then goes BANG!",
 	"미니카": "Mini Racer",
 	"모터 튜닝 미니카": "Turbo Mini Racer",
-	"건전지 꽉! 미니카 5대가 불꽃을 튀기며 달리고, 지나간 자리에 불길이 남아요": "Fresh batteries! 5 racers zoom with sparks and leave trails of fire",
+	"건전지 꽉! 미니카 4대가 불꽃을 튀기며 달리고, 지나간 자리에 불길이 남아요": "Fresh batteries! 4 racers zoom with sparks and leave trails of fire",
 	"미니카가 쌩 달려 나가 귀신을 들이받고 벽에서 튕겨요": "Mini racers zoom out, ram ghosts and bounce off walls",
 	"미니카 +1대": "+1 racer",
 	"더 빠르고 오래 달려요": "Faster, longer runs",
@@ -512,4 +512,6 @@ const EN := {
 	"설": "I",
 	"하늘에서 블록 성이 쿵! 성이 귀신에게 블록을 던지고, 둘레에 블록이 깔려요": "A block castle crashes down from the sky! It throws blocks at ghosts, with blocks scattered around it",
 	"하늘에서 블록이 쿵! 떨어져 귀신을 때려요. 떨어진 블록을 밟으면 아야!": "Blocks crash down from the sky onto ghosts. Step on a fallen block? Ouch!",
+	"쇠팽이": "Iron Top",
+	"묵직한 쇠팽이 4개! 부딪히면 쇠 불꽃이 튀고 귀신이 팍팍 튕겨 나가요": "4 heavy iron tops! Sparks fly and ghosts get knocked flying",
 }

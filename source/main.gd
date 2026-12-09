@@ -106,10 +106,10 @@ const MAINS_KO := {
 		"evo_desc": "바닥에서 빙글빙글 돌며 불꽃을 뿜다가 펑! 크게 터져요",
 		"desc": ["귀신 무리에 콩알탄을 던져 펑! 터뜨려요", "콩알탄 +1", "폭발 범위 +25%", "피해 +40%", "콩알탄 +2"]},
 	"rubber": {"name": "미니카", "icon": "미", "col": "#ff9a2f", "partner": "sneakers", "evo": "모터 튜닝 미니카",
-		"evo_desc": "건전지 꽉! 미니카 5대가 불꽃을 튀기며 달리고, 지나간 자리에 불길이 남아요",
+		"evo_desc": "건전지 꽉! 미니카 4대가 불꽃을 튀기며 달리고, 지나간 자리에 불길이 남아요",
 		"desc": ["미니카가 쌩 달려 나가 귀신을 들이받고 벽에서 튕겨요", "미니카 +1대", "피해 +40%", "더 빠르고 오래 달려요", "미니카 +1대, 더 세게 들이받아요"]},
-	"top": {"name": "88팽이", "icon": "팽", "col": "#e8524a", "partner": "pencil", "evo": "톱니팽이",
-		"evo_desc": "쇠 톱니팽이 4개가 불꽃을 튀기며 귀신을 빨아들이고 튕겨내요",
+	"top": {"name": "88팽이", "icon": "팽", "col": "#e8524a", "partner": "pencil", "evo": "쇠팽이",
+		"evo_desc": "묵직한 쇠팽이 4개! 부딪히면 쇠 불꽃이 튀고 귀신이 팍팍 튕겨 나가요",
 		"desc": ["줄 감아 던진 88팽이가 바닥에서 돌며 귀신을 튕겨내요", "팽이 +1개", "피해 +40%", "더 오래 돌아요", "팽이 +1개, 더 크게"]},
 	"bb": {"name": "비비탄 권총", "icon": "탄", "col": "#f2a93a", "partner": "nametag", "evo": "비비탄 기관총",
 		"evo_desc": "비비탄이 쉬지 않고 쏟아져요! 절반은 옆 귀신에게 튕겨요",
@@ -214,6 +214,7 @@ var ddakji_gold_mesh: ArrayMesh
 var yoyo_mesh: ArrayMesh
 var yoyo_evo_mesh: ArrayMesh
 var top_mesh: ArrayMesh
+var top_meshes: Array = []
 var coin_fall_mesh: ArrayMesh
 var fall_mats := {}
 var top_evo_mesh: ArrayMesh
@@ -1621,14 +1622,14 @@ func _round_ddakji_mesh(c1: Color, c2: Color, rainbow := false) -> ArrayMesh:
 	return merge(L)
 
 func _light_yoyo_mesh(c: Color, light: Color, c2 := Color("#3fe0e0")) -> ArrayMesh:
-	# 불빛 요요: 분홍 한 짝 + 하늘색 한 짝, 가운데 노란 불빛 (사용자 그림)
+	# 불빛 요요: 동글동글 볼록한 두 짝(분홍 + 하늘색), 가운데 노란 불빛 (사용자 요청: 양쪽을 더 둥글게)
 	var L: Array = []
-	L.append([_cyl(0.17, 0.07, 0.12, 20), T(Vector3(0, 0.065, 0)), c])
-	L.append([_cyl(0.12, 0.07, 0.17, 20), T(Vector3(0, -0.065, 0)), c2])
-	L.append([_cyl(0.13, 0.012, -1, 20), T(Vector3(0, 0.103, 0)), c.lightened(0.35)])
-	L.append([_cyl(0.075, 0.016, -1, 16), T(Vector3(0, 0.108, 0)), light * 1.6])
-	L.append([_cyl(0.04, 0.02, -1, 12), T(Vector3(0, 0.114, 0)), Color(3.0, 2.6, 1.2)])
-	L.append([_cyl(0.04, 0.06), T(Vector3.ZERO), Color.WHITE])
+	L.append([_sph(1.0, -1, 24, 12), T(Vector3(0, 0.06, 0), Vector3.ZERO, Vector3(0.18, 0.075, 0.18)), c])
+	L.append([_sph(1.0, -1, 24, 12), T(Vector3(0, -0.06, 0), Vector3.ZERO, Vector3(0.18, 0.075, 0.18)), c2])
+	L.append([_sph(1.0, -1, 20, 10), T(Vector3(0, 0.1, 0), Vector3.ZERO, Vector3(0.1, 0.04, 0.1)), light * 1.5])
+	L.append([_sph(1.0, -1, 14, 7), T(Vector3(0, 0.125, 0), Vector3.ZERO, Vector3(0.045, 0.025, 0.045)), Color(3.0, 2.6, 1.2)])
+	L.append([_sph(1.0, -1, 10, 5), T(Vector3(-0.07, 0.115, -0.06), Vector3.ZERO, Vector3(0.035, 0.012, 0.02)), Color(1.6, 1.6, 1.6)])
+	L.append([_cyl(0.035, 0.05), T(Vector3.ZERO), Color.WHITE])
 	return merge(L)
 
 func _rubber_plane_mesh(wing: Color, tip: Color, evo := false) -> ArrayMesh:
@@ -1659,36 +1660,45 @@ func _propeller_mesh(c: Color) -> ArrayMesh:
 	L.append([_sph(0.024, -1, 6, 3), T(Vector3(0, 0, -0.01)), c.darkened(0.2)])
 	return merge(L)
 
-func _top88_mesh() -> ArrayMesh:
-	# 형광 플라스틱 팽이: 초록, 노랑, 분홍 띠를 겹친 팽이 + 노란 꼭지에 감은 줄 + 쇠심 (사용자 그림)
+func _top88_mesh(c := Color("#8fd12a")) -> ArrayMesh:
+	# 88팽이 (사용자 사진): 넓적한 원판, 두꺼운 은색 쇠테두리, 가운데 색 플라스틱에 동그란 홈 무늬, 볼록한 꼭지, 아래는 짧은 쇠심
+	var silver := Color("#d6dae2")
 	var L: Array = []
-	var bands := [[0.21, 0.2, 0.05, Color("#7ee03a")], [0.2, 0.17, 0.08, Color("#ff3fa8")], [0.17, 0.12, 0.11, Color("#ffe14a")], [0.12, 0.06, 0.135, Color("#7ee03a")]]
-	for bd in bands:
-		L.append([_cyl(bd[1], 0.03, bd[0], 24), T(Vector3(0, bd[2], 0)), bd[3]])
-	L.append([_cyl(0.21, 0.08, 0.2, 24), T(Vector3(0, 0.0, 0)), Color("#ffe14a")])
-	L.append([_cyl(0.2, 0.06, 0.12, 24), T(Vector3(0, -0.07, 0)), Color("#7ee03a")])
-	L.append([_cyl(0.12, 0.05, 0.04, 20), T(Vector3(0, -0.125, 0)), Color("#ff3fa8")])
-	L.append([_cyl(0.025, 0.08, 0.004, 8), T(Vector3(0, -0.19, 0)), Color("#d0d4de")])
-	L.append([_cyl(0.05, 0.06), T(Vector3(0, 0.17, 0)), Color("#d9c08a")])
-	L.append([_cyl(0.035, 0.04), T(Vector3(0, 0.215, 0)), Color("#ffd23f")])
+	L.append([_cyl(0.27, 0.09, 0.27, 32), T(Vector3(0, 0.06, 0)), silver])
+	L.append([_cyl(0.285, 0.03, 0.285, 32), T(Vector3(0, 0.06, 0)), silver.darkened(0.12)])
+	L.append([_cyl(0.215, 0.092, 0.215, 28), T(Vector3(0, 0.062, 0)), c])
+	for r in [0.19, 0.15, 0.1]:
+		L.append([_cyl(r, 0.096, r, 28), T(Vector3(0, 0.062, 0)), c.darkened(0.12)])
+		L.append([_cyl(r - 0.012, 0.098, r - 0.012, 28), T(Vector3(0, 0.062, 0)), c])
+	L.append([_cyl(0.06, 0.05, 0.075, 18), T(Vector3(0, 0.13, 0)), c.darkened(0.05)])
+	L.append([_cyl(0.045, 0.06, 0.05, 16), T(Vector3(0, 0.18, 0)), c.lightened(0.08)])
+	L.append([_cyl(0.03, 0.01, -1, 12), T(Vector3(0, 0.212, 0)), c.lightened(0.25)])
+	L.append([_cyl(0.22, 0.07, 0.07, 28), T(Vector3(0, -0.02, 0)), c.darkened(0.25)])
+	L.append([_cyl(0.025, 0.07, 0.004, 8), T(Vector3(0, -0.09, 0)), silver])
 	return merge(L)
 
 func _gear_top_mesh() -> ArrayMesh:
-	# 톱니팽이: 반짝이는 쇠 원판 둘레에 톱니, 가운데 색 무늬와 나사
-	var steel := Color("#c9cfdc")
+	# 쇠팽이 (사용자 사진): 무광 회색 쇠 몸통, 두꺼운 테두리와 옆 돌기, 가운데 구멍 난 꼭지, 위에 알록달록 축구공 스티커
+	var iron := Color("#a3a8b0")
 	var L: Array = []
-	L.append([_cyl(0.23, 0.07, 0.23, 24), T(Vector3(0, 0.08, 0)), steel])
-	for i in 16:
-		var a := TAU * i / 16.0
-		L.append([_box(Vector3(0.07, 0.06, 0.06)), T(Vector3(cos(a) * 0.25, 0.08, sin(a) * 0.25), Vector3(0, -rad_to_deg(a), 0)), steel.darkened(0.15)])
-	L.append([_cyl(0.16, 0.012, -1, 20), T(Vector3(0, 0.12, 0)), Color("#8a5cff")])
-	L.append([_cyl(0.1, 0.014, -1, 16), T(Vector3(0, 0.126, 0)), Color("#6ee0ff")])
+	L.append([_cyl(0.27, 0.11, 0.26, 32), T(Vector3(0, 0.06, 0)), iron])
 	for i in 4:
 		var a := TAU * i / 4.0 + 0.4
-		L.append([_cyl(0.022, 0.02, -1, 8), T(Vector3(cos(a) * 0.13, 0.13, sin(a) * 0.13)), Color("#f5f5f5")])
-	L.append([_cyl(0.2, 0.18, 0.03, 20), T(Vector3(0, -0.06, 0)), steel.darkened(0.3)])
-	L.append([_cyl(0.022, 0.08, 0.004, 8), T(Vector3(0, -0.18, 0)), Color("#f0f2f8")])
-	L.append([_cyl(0.04, 0.05), T(Vector3(0, 0.16, 0)), Color("#ffd23f")])
+		L.append([_box(Vector3(0.07, 0.07, 0.08)), T(Vector3(cos(a) * 0.27, 0.06, sin(a) * 0.27), Vector3(0, -rad_to_deg(a), 0)), iron.darkened(0.1)])
+	L.append([_cyl(0.215, 0.112, -1, 28), T(Vector3(0, 0.062, 0)), Color("#ffb52e")])
+	L.append([_cyl(0.13, 0.114, -1, 24), T(Vector3(0, 0.062, 0)), Color("#ffd23f")])
+	var balls := [[Vector3(0.09, 0, -0.08), 0.075, Color("#2fa84a")], [Vector3(-0.11, 0, 0.0), 0.05, Color("#e8433a")], [Vector3(0.05, 0, 0.12), 0.055, Color("#2b3a8f")]]
+	for bl in balls:
+		var bp: Vector3 = bl[0]
+		L.append([_cyl(bl[1], 0.116, -1, 18), T(bp + Vector3(0, 0.062, 0)), Color("#fafafa")])
+		L.append([_cyl(bl[1] * 0.38, 0.118, -1, 5), T(bp + Vector3(0, 0.062, 0)), bl[2]])
+		for j in 5:
+			var ja := TAU * j / 5.0
+			L.append([_cyl(bl[1] * 0.2, 0.118, -1, 5), T(bp + Vector3(cos(ja) * bl[1] * 0.72, 0.062, sin(ja) * bl[1] * 0.72)), bl[2]])
+	L.append([_cyl(0.05, 0.09, 0.055, 16), T(Vector3(0, 0.15, 0)), iron.lightened(0.05)])
+	L.append([_cyl(0.025, 0.092, -1, 12), T(Vector3(0, 0.152, 0)), Color("#3a3a42")])
+	L.append([_cyl(0.25, 0.16, 0.06, 28), T(Vector3(0, -0.07, 0)), iron.darkened(0.15)])
+	L.append([_cyl(0.035, 0.08, 0.012, 10), T(Vector3(0, -0.18, 0)), iron.lightened(0.1)])
 	return merge(L)
 
 func _popspin_mesh() -> ArrayMesh:
@@ -1959,6 +1969,7 @@ void fragment(){ float d = length(UV - 0.5) * 2.0; float r = smoothstep(0.72, 0.
 	yoyo_mesh = _light_yoyo_mesh(Color("#ff3fa8"), Color(1.0, 0.6, 0.2))
 	yoyo_evo_mesh = _light_yoyo_mesh(Color("#ffd23f"), Color(0.5, 0.9, 1.0), Color("#7f6fff"))
 	top_mesh = _top88_mesh()
+	top_meshes = [_top88_mesh(Color("#8fd12a")), _top88_mesh(Color("#3f78c8")), _top88_mesh(Color("#b8b04a")), _top88_mesh(Color("#ff5fae"))]
 	top_evo_mesh = _gear_top_mesh()
 
 # =========================================================
@@ -2218,7 +2229,7 @@ func rubber_stats() -> Dictionary:
 	var w := Save.shop_lv("w_rubber")
 	var d: Dictionary
 	if evolved.has("rubber"):
-		d = {"count": 5, "dmg": 19.0, "speed": 9.0, "life": 3.6, "cool": 2.2, "knock": 9.0, "fire": true}
+		d = {"count": 4, "dmg": 15.0, "speed": 9.0, "life": 3.6, "cool": 2.2, "knock": 9.0, "fire": true}
 	else:
 		d = {"count": [0, 1, 2, 2, 2, 3][l], "dmg": 10.0 * (1.4 if l >= 3 else 1.0), "speed": 7.0 * (1.2 if l >= 4 else 1.0),
 			"life": 2.6 * (1.35 if l >= 4 else 1.0), "cool": 2.5, "knock": 9.0 if l >= 5 else 6.0, "fire": false}
@@ -2257,9 +2268,9 @@ func top_stats() -> Dictionary:
 	var w := Save.shop_lv("w_top")
 	var d: Dictionary
 	if evolved.has("top"):
-		d = {"count": 4, "dmg": 22.0, "life": 4.2, "cool": 3.6, "size": 1.3, "knock": 9.0, "speed": 3.6, "pull": 2.6}
+		d = {"count": 4, "dmg": 34.0, "life": 4.2, "cool": 3.6, "size": 1.3, "knock": 20.0, "speed": 3.8, "pull": 0.0}
 	else:
-		d = {"count": 1 + (1 if l >= 2 else 0) + (1 if l >= 5 else 0), "dmg": 11.0 * (1.4 if l >= 3 else 1.0),
+		d = {"count": 1 + (1 if l >= 2 else 0) + (1 if l >= 5 else 0), "dmg": 14.0 * (1.4 if l >= 3 else 1.0),
 			"life": 3.4 * (1.5 if l >= 4 else 1.0), "cool": 3.4, "size": 1.25 if l >= 5 else 1.0, "knock": 8.0, "speed": 3.0, "pull": 0.0}
 	d["dmg"] *= 1.0 + 0.12 * w
 	d["cool"] *= 1.0 - 0.04 * w
@@ -3590,7 +3601,7 @@ func _weapon_top(dt: float) -> void:
 			for i in int(ts["count"]):
 				var dir := base_dir.normalized().rotated(Vector3.UP, (i - (ts["count"] - 1) / 2.0) * 0.9 + rng.randf_range(-0.2, 0.2))
 				var mi := MeshInstance3D.new()
-				mi.mesh = top_evo_mesh if evolved.has("top") else top_mesh
+				mi.mesh = top_evo_mesh if evolved.has("top") else top_meshes[rng.randi() % top_meshes.size()]
 				mi.material_override = mat_vc
 				add_child(mi)
 				var land := player.position + dir * rng.randf_range(1.8, 2.6)
@@ -3645,7 +3656,7 @@ func _weapon_top(dt: float) -> void:
 		if Engine.get_process_frames() % 3 == 0:
 			var gc := Color.from_hsv(fmod(elapsed * 1.2, 1.0), 0.55, 1.0, 0.6) if evo else Color(1.0, 0.55, 0.4, 0.5)
 			_glow(tp + Vector3(0, 0.08, 0), Vector3.ZERO, gc, 0.28 * sz, 0.3)
-		if evo and Engine.get_process_frames() % 10 == 0:
+		if evo and t["pull"] > 0.0 and Engine.get_process_frames() % 10 == 0:
 			_ring(tp, Color(0.6, 0.85, 1.0, 0.5), t["pull"] * 0.9, 0.3, 0.35)
 		for e in enemies:
 			if e["dead"] >= 0.0:
@@ -3667,7 +3678,12 @@ func _weapon_top(dt: float) -> void:
 						t["dir"] = (-d3.normalized()).rotated(Vector3.UP, rng.randf_range(-0.6, 0.6))
 					_sparkle(tp + Vector3(0, 0.3, 0), Color(1.0, 0.95, 0.6, 0.9), 2, 4.0, 0.1, 0.25)
 					if evo:
-						# 톱니가 부딪치면 쇠 불꽃이 튀어요
+						# 쇠팽이: 부딪치면 쇠 불꽃이 튀고 귀신이 팍 날아가요
+						if e["kind"] != "boss" and not e.has("prop"):
+							e["push"] = 0.45
+						shake = maxf(shake, 0.04)
+						if Engine.get_process_frames() % 3 == 0:
+							_play("kick", rng.randf_range(1.3, 1.5), -10.0)
 						for j in 5:
 							var sa := rng.randf() * TAU
 							_glow(tp + Vector3(0, 0.2, 0), Vector3(cos(sa), rng.randf_range(0.4, 1.2), sin(sa)) * rng.randf_range(3.0, 5.5), Color(1.0, rng.randf_range(0.55, 0.85), 0.25, 1.0), 0.07, 0.3, 9.0)
@@ -3677,6 +3693,9 @@ func _weapon_top(dt: float) -> void:
 			tops.erase(t)
 
 # 미니카: 쌩 달려 나가 귀신을 들이받고, 벽에 부딪히면 튕겨요
+const YOYO_OUT := 0.28
+const YOYO_SLEEP := 0.5
+const YOYO_BACK := 0.3
 func _weapon_minicar(dt: float) -> void:
 	if mains.has("rubber"):
 		var cs := rubber_stats()
@@ -3777,7 +3796,7 @@ func _weapon_minicar(dt: float) -> void:
 				if elapsed - lastf > 0.35:
 					e["hits"]["fire"] = elapsed
 					dmg_src = "minicar"
-					_hit_enemy(e, 4.5 * (1.0 + 0.12 * Save.shop_lv("w_rubber")), Vector3.ZERO, 0.0, true)
+					_hit_enemy(e, 2.5 * (1.0 + 0.12 * Save.shop_lv("w_rubber")), Vector3.ZERO, 0.0, true)
 		if f["life"] <= 0.0:
 			car_fires.erase(f)
 
@@ -3871,7 +3890,7 @@ func _weapon_block(dt: float) -> void:
 				if dl.length() < e["radius"] + 0.5 * sz:
 					bk["hit"][e] = bk["t"]
 					dmg_src = "block"
-					_hit_enemy(e, bk["dmg"] * 1.3, dl, 4.0)
+					_hit_enemy(e, bk["dmg"] * 1.15, dl, 4.0)
 					if e["kind"] != "boss":
 						e["stun"] = maxf(float(e.get("stun", 0.0)), bk["stun"])
 			if Engine.get_process_frames() % 2 == 0:
@@ -4088,13 +4107,28 @@ func _weapons(dt: float) -> void:
 				yoyos.append({"line": line, "node": mi, "dir": dir, "t": 0.0, "dist": ys["dist"] * area_mult(), "dmg": ys["dmg"], "chain": ys["chain"], "hit": {}})
 			_play("yoyo", 1.0, -8.0)
 		for y in yoyos.duplicate():
-			y["t"] += dt / 0.9
-			var k: float = sin(minf(y["t"], 1.0) * PI)
-			var p: Vector3 = player.position + y["dir"] * y["dist"] * k + Vector3(0, 0.6, 0)
+			# 쭉 나가서 끝에서 잠깐 머물며 윙윙 돌다가(재우기) 휙 돌아와요 (2026-12-09 사용자 요청)
+			y["t"] += dt
+			var tt: float = y["t"]
+			var k: float = 1.0
+			var sleeping := false
+			if tt < YOYO_OUT:
+				var xo: float = tt / YOYO_OUT
+				k = 1.0 - (1.0 - xo) * (1.0 - xo)
+			elif tt < YOYO_OUT + YOYO_SLEEP:
+				sleeping = true
+			else:
+				var xb: float = minf(1.0, (tt - YOYO_OUT - YOYO_SLEEP) / YOYO_BACK)
+				k = 1.0 - xb * xb
+			var p: Vector3 = player.position + y["dir"] * y["dist"] * k + Vector3(0, 0.6 + (sin(tt * 30.0) * 0.03 if sleeping else 0.0), 0)
 			var mi: MeshInstance3D = y["node"]
 			mi.position = p
 			# 위에서 내려다보는 카메라에 동그란 면이 보이게 눕혀서 팽이처럼 돌려요
-			mi.rotation = Vector3(0.35, y["t"] * 30.0, 0.0)
+			y["spin"] = float(y.get("spin", 0.0)) + dt * (55.0 if sleeping else 30.0)
+			mi.rotation = Vector3(0.35, y["spin"], 0.0)
+			if sleeping and Engine.get_process_frames() % 3 == 0:
+				var sa := rng.randf() * TAU
+				_glow(p, Vector3(cos(sa), 0.3, sin(sa)) * 2.5, Color.from_hsv(fmod(elapsed * 2.0, 1.0), 0.5, 1.0, 0.8), 0.08, 0.25)
 			mi.scale = Vector3.ONE * 1.9 * area_mult()
 			var ln: MeshInstance3D = y["line"]
 			var hand := player.position + Vector3(0, 0.7, 0)
@@ -4110,13 +4144,13 @@ func _weapons(dt: float) -> void:
 					continue
 				if Vector2(e["pos"].x - p.x, e["pos"].z - p.z).length() < e["radius"] + 0.22 * area_mult():
 					var last: float = y["hit"].get(e, -9.0)
-					if y["t"] - last > 0.5:
+					if y["t"] - last > (0.3 if sleeping else 0.45):
 						y["hit"][e] = y["t"]
 						dmg_src = "yoyo"
 						_hit_enemy(e, y["dmg"], y["dir"], 4.0)
 						if y["chain"] > 0 and rng.randf() < 0.35:
 							_chain(e, int(y["chain"]), y["dmg"] * 0.6)
-			if y["t"] >= 1.0:
+			if y["t"] >= YOYO_OUT + YOYO_SLEEP + YOYO_BACK:
 				mi.queue_free()
 				(y["line"] as Node).queue_free()
 				yoyos.erase(y)
