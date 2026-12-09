@@ -5485,7 +5485,9 @@ func wicon(id: String) -> String:
 		icon_tex[id] = load(path) if ResourceLoader.exists(path) else null
 	if icon_tex[id] != null:
 		return "img:" + id
-	return MAINS[id]["icon"] if MAINS.has(id) else "?"
+	if MAINS.has(id):
+		return MAINS[id]["icon"]
+	return SUPPORTS[id]["icon"] if SUPPORTS.has(id) else "?"
 
 func _badge(parent: Control, icon: String, col: Color, size: float, pos: Vector2, gold := false) -> Panel:
 	var b := Panel.new()
@@ -5773,7 +5775,7 @@ func _refresh_slots() -> void:
 	x = 0.0
 	for id in support_order:
 		var d: Dictionary = SUPPORTS[id]
-		var b := _badge(slot_box, d["icon"], Color(d["col"]), 46, Vector2(x, 72))
+		var b := _badge(slot_box, wicon(id), Color(d["col"]), 46, Vector2(x, 72))
 		var lvl := _label(str(supports[id]), 20, Color.WHITE, b, 6)
 		lvl.position = Vector2(31, 24)
 		x += 52
@@ -6060,7 +6062,7 @@ func _make_card(c: Dictionary) -> Button:
 			nm_t = d["name"]
 			desc = d["desc"]
 			tag = tr("새로!") if cur == 0 else "Lv.%d > %d" % [cur, cur + 1]
-			icon = d["icon"]
+			icon = wicon(c["id"])
 			col = Color(d["col"])
 			if d["set"] != "":
 				setline = tr("세트 짝꿍: %s%s") % [MAINS[d["set"]]["name"], tr("  (있어요!)") if mains.has(d["set"]) else ""]
@@ -6223,7 +6225,7 @@ func _card_info(c: Dictionary) -> Dictionary:
 			info = {"name": d["name"], "desc": d["desc"][maxi(0, cur - 1)], "tag": "Lv.%d" % cur, "icon": wicon(c["id"]), "col": Color(d["col"]), "gold": false}
 		"sup":
 			var d: Dictionary = SUPPORTS[c["id"]]
-			info = {"name": d["name"], "desc": d["desc"], "tag": "Lv.%d" % supports.get(c["id"], 0), "icon": d["icon"], "col": Color(d["col"]), "gold": false}
+			info = {"name": d["name"], "desc": d["desc"], "tag": "Lv.%d" % supports.get(c["id"], 0), "icon": wicon(c["id"]), "col": Color(d["col"]), "gold": false}
 	return info
 
 # ---------- 진화 연출: 멈춤, 확대, 번쩍, 빛줄기, 폭발 ----------
