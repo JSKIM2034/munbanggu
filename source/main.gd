@@ -99,19 +99,19 @@ const MAINS_KO := {
 	"yoyo": {"name": "불빛 요요", "icon": "요", "col": "#2fc79a", "partner": "watch", "evo": "번개 요요",
 		"evo_desc": "요요 4개! 맞히면 35% 확률로 찌릿, 번개가 옆으로 튀어요",
 		"desc": ["반짝반짝 불빛 요요가 쭉 날아갔다 돌아오며 다 맞혀요", "요요 +1개", "피해 +40%", "더 멀리 날아가요", "요요 +1개"]},
-	"plane": {"name": "고무동력기", "icon": "비", "col": "#7fa8ff", "partner": "colorpaper", "evo": "고무동력기 편대",
+	"plane": {"name": "고무동력기", "icon": "비", "col": "#7fa8ff", "partner": "rband", "evo": "고무동력기 편대",
 		"evo_desc": "프로펠러 비행기 6대가 무지개 꼬리를 그리며 귀신을 줄줄이 꿰뚫어요",
 		"desc": ["프로펠러가 도는 고무동력기가 귀신을 쫓아가요", "비행기 +1", "피해 +40%", "비행기 +1, 더 빠르게", "귀신 2마리를 더 뚫고 날아가요"]},
-	"pop": {"name": "콩알탄", "icon": "콩", "col": "#ff5c5c", "partner": "magnifier", "evo": "팽이탄",
-		"evo_desc": "바닥에서 빙글빙글 돌며 불꽃을 뿜다가 펑! 크게 터져요",
+	"pop": {"name": "콩알탄", "icon": "콩", "col": "#ff5c5c", "partner": "caps", "evo": "화약총",
+		"evo_desc": "탕! 탕! 탕! 화약총을 쏘면 맞은 자리마다 화약이 펑펑 터져요",
 		"desc": ["귀신 무리에 콩알탄을 던져 펑! 터뜨려요", "콩알탄 +1", "폭발 범위 +25%", "피해 +40%", "콩알탄 +2"]},
 	"rubber": {"name": "미니카", "icon": "미", "col": "#ff9a2f", "partner": "sneakers", "evo": "모터 튜닝 미니카",
 		"evo_desc": "건전지 꽉! 미니카 4대가 불꽃을 튀기며 달리고, 지나간 자리에 불길이 남아요",
 		"desc": ["미니카가 쌩 달려 나가 귀신을 들이받고 벽에서 튕겨요", "미니카 +1대", "피해 +40%", "더 빠르고 오래 달려요", "미니카 +1대, 더 세게 들이받아요"]},
-	"top": {"name": "88팽이", "icon": "팽", "col": "#e8524a", "partner": "pencil", "evo": "쇠팽이",
+	"top": {"name": "88팽이", "icon": "팽", "col": "#e8524a", "partner": "slipper", "evo": "쇠팽이",
 		"evo_desc": "묵직한 쇠팽이 4개! 부딪히면 쇠 불꽃이 튀고 귀신이 팍팍 튕겨 나가요",
 		"desc": ["줄 감아 던진 88팽이가 바닥에서 돌며 귀신을 튕겨내요", "팽이 +1개", "피해 +40%", "더 오래 돌아요", "팽이 +1개, 더 크게"]},
-	"bb": {"name": "비비탄 권총", "icon": "탄", "col": "#f2a93a", "partner": "nametag", "evo": "비비탄 기관총",
+	"bb": {"name": "비비탄 권총", "icon": "탄", "col": "#f2a93a", "partner": "mag", "evo": "비비탄 기관총",
 		"evo_desc": "비비탄이 쉬지 않고 쏟아져요! 절반은 옆 귀신에게 튕겨요",
 		"desc": ["약하지만 아주 빠르게 비비탄을 쏴요", "쏘는 속도 +30%", "피해 +40%", "2발씩 쏴요", "30% 확률로 옆 귀신에게 튕겨요"]},
 	"block": {"name": "조립 블록", "icon": "블", "col": "#43c06b", "partner": "manual", "evo": "블록 성",
@@ -124,10 +124,14 @@ const SUPPORTS_KO := {
 	"notebook": {"name": "공책", "icon": "책", "col": "#b48ef0", "desc": "범위 +15%, 공책 종이가 빙글빙글 돌아요", "set": "ddakji"},
 	"watch": {"name": "전자 손목시계", "icon": "시", "col": "#7cc95a", "desc": "대기 시간 -8%, 삐삐! 주변 귀신이 느려져요", "set": "yoyo"},
 	"sneakers": {"name": "건전지", "icon": "건", "col": "#f2c230", "desc": "이동 속도 +10%, 찌릿찌릿 전기 발자국", "set": "rubber"},
-	"colorpaper": {"name": "색종이", "icon": "색", "col": "#6fd3ff", "desc": "색종이 별을 휙휙 던져요. 물줄기, 비행기, 콩알탄도 15% 빨라져요", "set": "plane"},
-	"magnifier": {"name": "돋보기", "icon": "돋", "col": "#ffb03f", "desc": "치명타 피해 +30%, 햇빛으로 귀신을 지져요", "set": "pop"},
-	"pencil": {"name": "자석 필통", "icon": "필", "col": "#9b8cff", "desc": "줍는 거리 +40% (바닥에 원이 보여요)", "set": "top"},
-	"nametag": {"name": "명찰", "icon": "명", "col": "#ff5c7a", "desc": "하트 +1, 하트 방패가 한 번 막아 줘요", "set": "bb"},
+	"colorpaper": {"name": "색종이", "icon": "색", "col": "#6fd3ff", "desc": "색종이 별을 휙휙 던져요", "set": ""},
+	"magnifier": {"name": "돋보기", "icon": "돋", "col": "#ffb03f", "desc": "치명타 피해 +30%, 햇빛으로 귀신을 지져요", "set": ""},
+	"pencil": {"name": "자석 필통", "icon": "필", "col": "#9b8cff", "desc": "줍는 거리 +40% (바닥에 원이 보여요)", "set": ""},
+	"nametag": {"name": "명찰", "icon": "명", "col": "#ff5c7a", "desc": "하트 +1, 하트 방패가 한 번 막아 줘요", "set": ""},
+	"rband": {"name": "고무줄 뭉치", "icon": "줄", "col": "#e8c87a", "desc": "고무줄을 꽉 감아요. 물줄기, 비행기, 콩알탄이 15% 빨라지고 비행기가 더 오래 날아요", "set": "plane"},
+	"mag": {"name": "탄창", "icon": "창", "col": "#5a5a66", "desc": "물총과 비비탄이 10% 더 빨리 쏴요", "set": "bb"},
+	"slipper": {"name": "실내화", "icon": "실", "col": "#4f7fe0", "desc": "팽이, 블록, 미니카가 15% 더 오래 가요. 가끔 실내화로 앞 귀신을 철썩!", "set": "top"},
+	"caps": {"name": "딱총 화약", "icon": "화", "col": "#ff7a2f", "desc": "콩알탄 폭발 범위 +10%, 가끔 발밑에서 화약이 탁탁 터져요", "set": "pop"},
 	"manual": {"name": "설명서", "icon": "설", "col": "#ff8a5c", "desc": "경험치 +10%, 레벨 업 때 설명서 종이가 팔랑팔랑", "set": "block"},
 }
 var SUPPORTS: Dictionary = Save.trd(SUPPORTS_KO)
@@ -2190,7 +2194,7 @@ func gun_stats() -> Dictionary:
 	var d := _gun_base()
 	var w := Save.shop_lv("w_gun")
 	d["dmg"] *= 1.0 + 0.12 * w
-	d["rate"] *= 1.0 + 0.04 * w
+	d["rate"] *= (1.0 + 0.04 * w) * (1.0 + 0.1 * lv("mag"))
 	return d
 
 func _gun_base() -> Dictionary:
@@ -2240,6 +2244,7 @@ func rubber_stats() -> Dictionary:
 			"life": 2.6 * (1.35 if l >= 4 else 1.0), "cool": 2.5, "knock": 9.0 if l >= 5 else 6.0, "fire": false}
 	d["dmg"] *= 1.0 + 0.12 * w
 	d["cool"] *= 1.0 - 0.04 * w
+	d["life"] *= 1.0 + 0.15 * lv("slipper")
 	return d
 
 # 조립 블록
@@ -2254,6 +2259,7 @@ func block_stats() -> Dictionary:
 			"stun": 0.6 * (1.5 if l >= 4 else 1.0), "size": 1.3 if l >= 5 else 1.0, "cool": 2.5, "uses": 4, "castle": false}
 	d["dmg"] *= 1.0 + 0.12 * w
 	d["cool"] *= 1.0 - 0.04 * w
+	d["life"] *= 1.0 + 0.15 * lv("slipper")
 	return d
 
 func bb_stats() -> Dictionary:
@@ -2265,7 +2271,7 @@ func bb_stats() -> Dictionary:
 	else:
 		d = {"rate": 7.0 * (1.3 if l >= 2 else 1.0), "dmg": 4.0 * (1.4 if l >= 3 else 1.0), "shots": 2 if l >= 4 else 1, "bounce": 0.3 if l >= 5 else 0.0}
 	d["dmg"] *= 1.0 + 0.12 * w
-	d["rate"] *= 1.0 + 0.04 * w
+	d["rate"] *= (1.0 + 0.04 * w) * (1.0 + 0.1 * lv("mag"))
 	return d
 
 func top_stats() -> Dictionary:
@@ -2279,10 +2285,11 @@ func top_stats() -> Dictionary:
 			"life": 3.4 * (1.5 if l >= 4 else 1.0), "cool": 3.4, "size": 1.25 if l >= 5 else 1.0, "knock": 8.0, "speed": 3.0, "pull": 0.0}
 	d["dmg"] *= 1.0 + 0.12 * w
 	d["cool"] *= 1.0 - 0.04 * w
+	d["life"] *= 1.0 + 0.15 * lv("slipper")
 	return d
 
 func proj_speed() -> float:
-	return 1.0 + 0.15 * lv("colorpaper")
+	return 1.0 + 0.15 * lv("rband")
 
 func plane_stats() -> Dictionary:
 	var l := lv("plane")
@@ -2297,6 +2304,7 @@ func plane_stats() -> Dictionary:
 	d["dmg"] *= 1.0 + 0.12 * w
 	d["cool"] *= 1.0 - 0.04 * w
 	d["speed"] *= proj_speed()
+	d["life"] *= 1.0 + 0.1 * lv("rband")
 	return d
 
 func pop_stats() -> Dictionary:
@@ -2310,6 +2318,7 @@ func pop_stats() -> Dictionary:
 			"radius": 1.4 * (1.25 if l >= 3 else 1.0), "cool": 1.8}
 	d["dmg"] *= 1.0 + 0.12 * w
 	d["cool"] *= 1.0 - 0.04 * w
+	d["radius"] *= 1.0 + 0.1 * lv("caps")
 	return d
 
 func evo_ready(id: String) -> bool:
@@ -4198,7 +4207,7 @@ func _weapons(dt: float) -> void:
 
 var cpapers: Array = []
 # 보조 아이템도 눈에 보이게: 각자 작은 효과를 내요
-var sup_t := {"bottle": 2.0, "watch": 6.0, "magnifier": 2.5, "sneakers": 0.0}
+var sup_t := {"bottle": 2.0, "watch": 6.0, "magnifier": 2.5, "sneakers": 0.0, "slipper": 3.0, "caps": 2.0}
 var pages: Array = []
 var page_hit := {}
 var pickup_ring: MeshInstance3D
@@ -4327,6 +4336,44 @@ func _support_fx(dt: float) -> void:
 		pickup_ring.position = pp + Vector3(0, 0.06, 0)
 		pickup_ring.scale = Vector3(mr, 1.0, mr) * (1.0 + 0.03 * sin(elapsed * 4.0))
 		pickup_ring.rotation.y = elapsed * 0.5
+	# 실내화: 가끔 실내화로 앞 귀신을 철썩! (그 시절 실내화로 팽이를 치던 것처럼)
+	var lsl := lv("slipper")
+	if lsl > 0:
+		sup_t["slipper"] -= dt
+		var stg := _nearest_enemy(3.8)
+		if sup_t["slipper"] <= 0.0 and not stg.is_empty():
+			sup_t["slipper"] = maxf(1.6, 4.0 - 0.45 * lsl) * cd_mult()
+			var spos: Vector3 = stg["pos"]
+			var sm := MeshInstance3D.new()
+			sm.mesh = mm["eshot"].multimesh.mesh
+			sm.material_override = mat_vc
+			add_child(sm)
+			sm.position = spos + Vector3(0, 0.6, 0)
+			sm.scale = Vector3.ONE * 3.2
+			sm.rotation = Vector3(-1.2, rng.randf() * TAU, 0)
+			var tw := sm.create_tween()
+			tw.tween_property(sm, "rotation:x", 0.0, 0.1)
+			tw.tween_interval(0.15)
+			tw.tween_property(sm, "scale", Vector3.ONE * 0.01, 0.12)
+			tw.tween_callback(sm.queue_free)
+			_ring(spos, Color(1.0, 1.0, 1.0, 0.9), 0.2, 1.3, 0.25)
+			_puff(spos + Vector3(0, 0.2, 0), 0.35, 0.3, Color(1, 1, 1, 0.7))
+			_number(spos + Vector3(0, 1.9, 0), 0, false, tr("철썩!"))
+			_play("kick", 1.1, -6.0)
+			dmg_src = "slipper"
+			_hit_enemy(stg, 12.0 + 6.0 * lsl, (stg["pos"] as Vector3) - pp, 12.0, true)
+	# 딱총 화약: 가끔 발밑 근처 귀신 사이에서 화약이 탁탁 터져요
+	var lcp := lv("caps")
+	if lcp > 0:
+		sup_t["caps"] -= dt
+		if sup_t["caps"] <= 0.0:
+			sup_t["caps"] = maxf(1.5, 3.2 - 0.3 * lcp) * cd_mult()
+			for j in 2 + int(lcp / 2):
+				var ca := rng.randf() * TAU
+				var cpos := pp + Vector3(cos(ca), 0, sin(ca)) * rng.randf_range(1.0, 2.6)
+				get_tree().create_timer(j * 0.09).timeout.connect(func():
+					dmg_src = "caps"
+					_pop_explode_small(cpos, 0.8, 6.0 + 3.0 * lcp))
 	# 명찰: 하트 방패가 차면 한 번 막아 줘요
 	var lt := lv("nametag")
 	if lt > 0:
@@ -4484,12 +4531,13 @@ func _weapon_pop(dt: float) -> void:
 					var tg: Dictionary = cands[rng.randi() % cands.size()]
 					var to: Vector3 = tg["pos"] + (tg["vel"] as Vector3) * 0.4 + Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5))
 					var mi := MeshInstance3D.new()
-					mi.mesh = popspin_mesh if evolved.has("pop") else pop_mesh
+					mi.mesh = pop_mesh
 					mi.material_override = mat_vc
 					add_child(mi)
 					var evo := evolved.has("pop")
-					pops.append({"node": mi, "from": player.position + Vector3(0, 0.9, 0), "to": Vector3(to.x, 0.1, to.z), "t": -i * 0.08,
-						"dur": (0.55 if evo else 0.45) / proj_speed(), "dmg": ps["dmg"], "radius": ps["radius"] * area_mult(), "evo": evo})
+					# 화약총(진화): 탕! 탕! 탕! 곧게 빠르게 쏴요
+					pops.append({"node": mi, "from": player.position + Vector3(0, 0.7 if evo else 0.9, 0), "to": Vector3(to.x, 0.1 if not evo else 0.5, to.z), "t": -i * (0.14 if evo else 0.08),
+						"dur": (0.12 if evo else 0.45) / proj_speed(), "dmg": ps["dmg"], "radius": ps["radius"] * area_mult(), "evo": evo})
 				_play("yoyo", 2.2, -10.0)
 	for pp in pops.duplicate():
 		pp["t"] += dt
@@ -4498,42 +4546,26 @@ func _weapon_pop(dt: float) -> void:
 			mi.visible = false
 			continue
 		mi.visible = true
+		if pp["evo"] and not pp.has("shot"):
+			# 탕! 화약총 총구에서 불꽃과 연기
+			pp["shot"] = true
+			var fp: Vector3 = pp["from"]
+			var sd: Vector3 = ((pp["to"] as Vector3) - fp)
+			sd.y = 0.0
+			sd = sd.normalized()
+			_glow(fp + sd * 0.4, sd * 3.0, Color(1.0, 0.8, 0.3, 1.0), 0.35, 0.12)
+			_puff(fp + sd * 0.6, 0.3, 0.45, Color(0.85, 0.85, 0.85, 0.7))
+			_play("blast", rng.randf_range(1.7, 2.0), -9.0)
+			shake = maxf(shake, 0.06)
 		var k: float = minf(1.0, pp["t"] / pp["dur"])
-		if k >= 1.0 and pp["evo"]:
-			# 팽이탄: 바닥에서 빙글빙글 돌며 불꽃을 뿜다가 펑!
-			if not pp.has("spin"):
-				pp["spin"] = 0.0
-				pp["tick"] = 0.0
-				_play("zap", 2.2, -12.0)
-			pp["spin"] += dt
-			pp["tick"] -= dt
-			var sp0: Vector3 = pp["to"]
-			mi.position = sp0 + Vector3(0, 0.12, 0)
-			mi.rotation = Vector3(0.15, pp["spin"] * 32.0, 0)
-			mi.scale = Vector3.ONE * 1.9
-			for j in 2:
-				var a := rng.randf() * TAU
-				var sv := Vector3(cos(a), rng.randf_range(0.3, 0.9), sin(a)) * rng.randf_range(2.5, 4.5)
-				_glow(sp0 + Vector3(0, 0.2, 0), sv, Color(1.0, rng.randf_range(0.5, 0.95), 0.2, 1.0), 0.09, 0.3, 6.0)
-			if pp["tick"] <= 0.0:
-				pp["tick"] = 0.15
-				for e in enemies:
-					if e["dead"] < 0.0 and Vector2(e["pos"].x - sp0.x, e["pos"].z - sp0.z).length() < pp["radius"] * 0.6 + e["radius"]:
-						dmg_src = "pop"
-						_hit_enemy(e, pp["dmg"] * 0.12, Vector3.ZERO, 0.0, true)
-			if pp["spin"] >= 0.6:
-				_pop_explode(pp["to"], pp["radius"], pp["dmg"], true)
-				mi.queue_free()
-				pops.erase(pp)
-			continue
-		var h := (2.6 if pp["evo"] else 2.2) * 4.0 * k * (1.0 - k)
+		var h := (0.0 if pp["evo"] else 2.2) * 4.0 * k * (1.0 - k)
 		var pos: Vector3 = (pp["from"] as Vector3).lerp(pp["to"], k) + Vector3(0, h, 0)
 		mi.position = pos
 		mi.rotation = Vector3(k * 20.0, k * 14.0, 0)
 		mi.scale = Vector3.ONE * (1.6 if pp["evo"] else 1.0)
 		if Engine.get_process_frames() % 2 == 0:
 			_glow(pos, Vector3.ZERO, Color(1.0, 0.6, 0.2, 0.8) if not pp["evo"] else Color.from_hsv(fmod(elapsed, 1.0), 0.6, 1.0, 0.9), 0.14 if not pp["evo"] else 0.22, 0.3)
-		if k >= 1.0 and not pp["evo"]:
+		if k >= 1.0:
 			_pop_explode(pp["to"], pp["radius"], pp["dmg"], pp["evo"])
 			mi.queue_free()
 			pops.erase(pp)
@@ -5489,6 +5521,16 @@ func wicon(id: String) -> String:
 		return MAINS[id]["icon"]
 	return SUPPORTS[id]["icon"] if SUPPORTS.has(id) else "?"
 
+# 진화 무기 그림이 있으면 그걸, 없으면 원래 무기 그림
+func wicon_evo(id: String) -> String:
+	var key := "evo_" + id
+	if not icon_tex.has(key):
+		var path := "res://textures/icons/%s.png" % key
+		icon_tex[key] = load(path) if ResourceLoader.exists(path) else null
+	if icon_tex[key] != null:
+		return "img:" + key
+	return wicon(id)
+
 func _badge(parent: Control, icon: String, col: Color, size: float, pos: Vector2, gold := false) -> Panel:
 	var b := Panel.new()
 	var is_img := icon.begins_with("img:")
@@ -5766,7 +5808,7 @@ func _refresh_slots() -> void:
 	var x := 0.0
 	for id in main_order:
 		var d: Dictionary = MAINS[id]
-		var b := _badge(slot_box, wicon(id), Color(d["col"]), 62, Vector2(x, 0), evolved.has(id))
+		var b := _badge(slot_box, wicon_evo(id) if evolved.has(id) else wicon(id), Color(d["col"]), 62, Vector2(x, 0), evolved.has(id))
 		var lvl := _label("★" if evolved.has(id) else str(mains[id]), 24, Color("#ffdf3d") if evolved.has(id) else Color.WHITE, b, 7)
 		lvl.position = Vector2(42, 38)
 		if evo_ready(id):
@@ -6040,7 +6082,7 @@ func _make_card(c: Dictionary) -> Button:
 			nm_t = d["evo"]
 			desc = d["evo_desc"]
 			tag = tr("진화!")
-			icon = wicon(c["id"])
+			icon = wicon_evo(c["id"])
 			col = Color("#ffc928")
 			setline = "%s Lv.5 + %s" % [d["name"], SUPPORTS[d["partner"]]["name"]]
 			gold = true
@@ -6218,7 +6260,7 @@ func _card_info(c: Dictionary) -> Dictionary:
 	match c["type"]:
 		"evo":
 			var d: Dictionary = MAINS[c["id"]]
-			info = {"name": d["evo"], "desc": d["evo_desc"], "tag": tr("진화!"), "icon": wicon(c["id"]), "col": Color("#ffc928"), "gold": true}
+			info = {"name": d["evo"], "desc": d["evo_desc"], "tag": tr("진화!"), "icon": wicon_evo(c["id"]), "col": Color("#ffc928"), "gold": true}
 		"main":
 			var d: Dictionary = MAINS[c["id"]]
 			var cur: int = mains.get(c["id"], 0)
@@ -6285,7 +6327,7 @@ func _evo_cinematic(id: String) -> void:
 	evo_rays.scale = Vector2(0.01, 0.01)
 	evo_rays.create_tween().tween_property(evo_rays, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# 큰 배지
-	var badge := _badge(root, wicon(evo_id), Color("#ffc928"), 220, vs / 2.0 - Vector2(110, 260), true)
+	var badge := _badge(root, wicon_evo(evo_id), Color("#ffc928"), 220, vs / 2.0 - Vector2(110, 260), true)
 	badge.pivot_offset = Vector2(110, 110)
 	badge.scale = Vector2(0.1, 0.1)
 	var bt := badge.create_tween()
