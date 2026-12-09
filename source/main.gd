@@ -2059,8 +2059,13 @@ func _animate_player(dt: float) -> void:
 	elif mains.has("gun"):
 		pose_bone("armL", Q(Vector3.RIGHT, -62.0 + recoil * 14.0) * Q(Vector3.BACK, 66.0) * Q(Vector3.UP, -18.0))
 		pose_bone("foreL", Q(Vector3.UP, -30.0))
-		pose_bone("armR", Q(Vector3.RIGHT, -55.0 + recoil * 10.0) * Q(Vector3.BACK, -70.0) * Q(Vector3.UP, 32.0))
-		pose_bone("foreR", Q(Vector3.UP, 38.0))
+		if mains.has("bb"):
+			# 두 손에 하나씩: 오른손은 비비탄 권총을 앞으로 겨눠요
+			pose_bone("armR", Q(Vector3.RIGHT, -78.0 + bb_kick * 10.0) * Q(Vector3.BACK, -60.0) * Q(Vector3.UP, 20.0))
+			pose_bone("foreR", Q(Vector3.UP, 20.0))
+		else:
+			pose_bone("armR", Q(Vector3.RIGHT, -55.0 + recoil * 10.0) * Q(Vector3.BACK, -70.0) * Q(Vector3.UP, 32.0))
+			pose_bone("foreR", Q(Vector3.UP, 38.0))
 	else:
 		# 무기를 안 든 친구는 팔을 흔들며 달려요
 		var asw := 40.0 * run_amt
@@ -2076,8 +2081,8 @@ func _animate_player(dt: float) -> void:
 	(gun as MeshInstance3D).mesh = gun_evo_mesh if evolved.has("gun") else gun_base_mesh
 	# 쏠 때마다 펌프를 철컥 당겨요
 	pump.position = Vector3(0, -0.07, 0.16 - recoil * 0.09)
-	# 비비탄 권총: 물총이 없으면 오른손에 들어요
-	pistol.visible = mains.has("bb") and not mains.has("gun")
+	# 비비탄 권총: 오른손에 들어요 (물총이 있으면 물총은 왼손, 권총은 오른손)
+	pistol.visible = mains.has("bb")
 	if pistol.visible:
 		var hr := skel.get_bone_global_pose(bones["handR"][0])
 		pistol.global_position = skel.global_transform * hr.origin + model.global_transform.basis.orthonormalized() * Vector3(-0.04, 0.02, 0.05)
@@ -6865,8 +6870,9 @@ func _setup_shot() -> void:
 		# 무기 하나 확인용: --shot=w_rubber, --shot=w_block_evo 등
 		var wid := shot_mode.substr(2).trim_suffix("_evo")
 		enemies.clear()
+		var front := OS.get_cmdline_user_args().has("--front")   # 귀신을 화면 아래쪽에만: 친구가 카메라를 봐요
 		for i in 16:
-			var a := TAU * i / 16.0
+			var a := TAU * i / 16.0 if not front else PI * (0.25 + 0.5 * i / 16.0)
 			var e := _make_enemy(["paper", "egg"][i % 2], Vector3(cos(a), 0, sin(a)) * rng.randf_range(2.5, 5.5))
 			e["hp"] = 99999.0
 			e["speed"] = 0.5
